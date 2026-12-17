@@ -1,4 +1,4 @@
-# 🏘️ Hameau
+# 🏘️ Project City v1
 
 **Une simulation de village où de petits agents IA vivent, travaillent, troquent et se parlent, sans savoir qu'ils sont dans une simulation.**
 

@@ -1,4 +1,4 @@
-# Hameau — Document de conception
+# Project City v1 — Document de conception
 
 > Version 0.1 — 17 décembre 2026
 > Statut : **brouillon validé pour démarrer le développement**
@@ -8,7 +8,7 @@
 
 ## 1. Vision
 
-**Hameau** est une simulation de village peuplé de petits agents IA. Chaque villageois :
+**Project City v1** est une simulation de village peuplé de petits agents IA. Chaque villageois :
 
 - a des **besoins** (manger, dormir, se chauffer, voir du monde) ;
 - choisit un **métier** pour y répondre ;

@@ -23,7 +23,10 @@ import urllib.request
 from datetime import datetime
 from pathlib import Path
 
-OLLAMA = "http://localhost:11434"
+# 127.0.0.1 et pas « localhost » : sous Windows, localhost tente d'abord IPv6,
+# alors qu'Ollama n'écoute qu'en IPv4, ce qui ralentit ou bloque les appels.
+OLLAMA = "http://127.0.0.1:11434"
+LONGUEUR_MAX = 300  # en tokens : coupe les modèles qui écrivent sans fin
 ICI = Path(__file__).resolve().parent
 MODELES_PAR_DEFAUT = ["llama3.2:3b", "qwen3:4b", "gemma3:4b", "phi4-mini"]
 
@@ -46,7 +49,7 @@ Quand une décision se présente, tu notes trois choses dans ton carnet :
 - « parole » : ce que tu dis à voix haute, ou rien si tu te tais."""
 
 
-def requete(chemin, corps=None, delai=600):
+def requete(chemin, corps=None, delai=180):
     """Envoie une requête à Ollama et renvoie la réponse décodée."""
     donnees = json.dumps(corps).encode("utf-8") if corps is not None else None
     req = urllib.request.Request(
@@ -56,13 +59,13 @@ def requete(chemin, corps=None, delai=600):
         return json.loads(rep.read().decode("utf-8"))
 
 
-def appeler(modele, messages, schema=None, temperature=0.7):
+def appeler(modele, messages, schema=None, temperature=0.7, longueur_max=LONGUEUR_MAX):
     corps = {
         "model": modele,
         "messages": messages,
         "stream": False,
         "keep_alive": "10m",
-        "options": {"temperature": temperature, "num_ctx": 2048},
+        "options": {"temperature": temperature, "num_ctx": 2048, "num_predict": longueur_max},
     }
     if schema:
         corps["format"] = schema
@@ -109,6 +112,7 @@ def evaluer(scenario, rep):
         "vitesse_tok_s": (rep.get("eval_count", 0) / (rep["eval_duration"] / 1e9))
         if rep.get("eval_duration") else 0.0,
         "brut": rep.get("message", {}).get("content", ""),
+        "tronquee": rep.get("done_reason") == "length",
         "json_valide": False, "choix_valide": False, "coherent": False,
         "immersion_ok": False, "mots_interdits": [], "choix": None,
         "pensee": "", "parole": "",
@@ -138,7 +142,7 @@ def pourcent(valeurs):
 def tester_modele(modele, scenarios, essais):
     print(f"\n=== {modele} ===")
     print("  Chargement du modèle en mémoire…", flush=True)
-    chauffe = appeler(modele, [{"role": "user", "content": "Bonjour"}])
+    chauffe = appeler(modele, [{"role": "user", "content": "Bonjour"}], longueur_max=5)
     chargement_s = chauffe.get("load_duration", 0) / 1e9
     print(f"  Chargé en {chargement_s:.1f} s")
     resultats = []
@@ -154,7 +158,11 @@ def tester_modele(modele, scenarios, essais):
             r.update(scenario=scenario["id"], essai=essai)
             resultats.append(r)
             etat = "✓" if r["coherent"] else "✗"
-            alerte = f"  ⚠ hors-monde : {', '.join(r['mots_interdits'])}" if r["mots_interdits"] else ""
+            if r.get("erreur"):
+                print(f"  {scenario['id']:<16} essai {essai}  ⚠ erreur : {r['erreur']}", flush=True)
+                continue
+            alerte = " (réponse coupée : trop longue)" if r.get("tronquee") else ""
+            alerte += f"  ⚠ hors-monde : {', '.join(r['mots_interdits'])}" if r["mots_interdits"] else ""
             print(f"  {scenario['id']:<16} essai {essai}  {etat} choix={r['choix']}  "
                   f"{r['duree_s']:5.1f} s{alerte}", flush=True)
     return {"modele": modele, "chargement_s": chargement_s, "resultats": resultats}

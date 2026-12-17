@@ -8,3 +8,5 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Num
 - Document de conception v0.1 (`docs/conception.md`)
 - Décisions d'architecture 0001 (LLM local) et 0002 (deux cerveaux)
 - Feuille de route, journal de bord, licence MIT
+- Banc d'essai des modèles locaux (`bench/`) et premiers résultats
+- Décision d'architecture 0003 (choix du modèle : gemma3:4b)

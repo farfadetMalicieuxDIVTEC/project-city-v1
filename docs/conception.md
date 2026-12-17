@@ -285,7 +285,7 @@ Limite assumée : un LLM sait, au fond, qu'il est un LLM. On ne crée pas une vr
 | Brique | Choix | Raison |
 |---|---|---|
 | Moteur | Python 3.12+ | Simple, riche en outils IA |
-| LLM | Ollama, modèle 3–4 milliards de paramètres quantifié (à départager par un banc d'essai) | Local, gratuit, facile à changer |
+| LLM | Ollama, `gemma3:4b` (secours : `qwen3:4b`), choisi par banc d'essai → [ADR 0003](decisions/0003-choix-du-modele.md) | Local, gratuit, facile à changer |
 | Sortie structurée | Mode JSON / grammaire de sortie d'Ollama | Fiabilise les petits modèles |
 | Stockage | SQLite | Un seul fichier, sauvegarde et relecture |
 | Communication | WebSocket | Affichage en direct |
@@ -304,12 +304,12 @@ Machine de référence : portable Intel Core Ultra 7 255U, 16 Go de mémoire, gr
 
 | Hypothèse | Valeur estimée |
 |---|---|
-| Durée d'un appel LLM court | 5 à 10 s |
+| Durée d'un appel LLM | **19 s mesurées** avec gemma3:4b (objectif après optimisation : ≈ 10 s) |
 | Appels par villageois et par jour | 4 à 6 |
 | Villageois | 8 |
-| **Durée réelle d'une journée simulée** | **≈ 3 à 6 minutes** |
+| **Durée réelle d'une journée simulée** | **≈ 13 minutes aujourd'hui, ≈ 7 minutes visé** |
 
-Ces chiffres sont des **estimations à vérifier** lors du premier banc d'essai (jalon 1). Les gains possibles via l'accélération Intel (OpenVINO, puce IA) seront testés.
+Mesures du banc d'essai du 17 décembre 2026 ([rapport](../bench/resultats/2026-12-17_1017.md)). Le temps dépend surtout de la **longueur des réponses** : les raccourcir est le premier levier. Les gains possibles via l'accélération Intel (OpenVINO, puce IA) restent à tester.
 
 ---
 

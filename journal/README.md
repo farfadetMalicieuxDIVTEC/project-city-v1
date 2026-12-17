@@ -7,7 +7,7 @@ Le but : que n'importe qui puisse suivre l'histoire du projet, comprendre pourqu
 
 | Date | Résumé |
 |---|---|
-| [2026-12-17](2026-12-17.md) | Naissance du projet : vision, choix du LLM local, document de conception |
+| [2026-12-17](2026-12-17.md) | Naissance du projet : vision, conception, publication GitHub, banc d'essai des modèles |
 
 ## Modèle d'entrée
 

@@ -2,19 +2,20 @@
 
 Chaque jalon se termine par quelque chose de **visible et testable**. On ne passe au suivant que quand le précédent est stable.
 
-## Jalon 0 — Conception ✅ (en cours)
+## Jalon 0 — Conception ✅
 - [x] Document de conception
 - [x] Décisions d'architecture initiales
 - [x] Mise en place du dépôt et du journal de bord
 - [x] Publication sur GitHub
 
-## Jalon 1 — Banc d'essai LLM
+## Jalon 1 — Banc d'essai LLM 🔄 (presque terminé)
 Objectif : savoir **quel modèle** utiliser et **combien de temps** prend un appel sur la machine de référence.
-- [ ] Installer Ollama
-- [ ] Tester 3 ou 4 petits modèles sur des décisions types (menu fermé, réponse JSON)
-- [ ] Mesurer : temps de réponse, taux de JSON valides, cohérence des choix, respect de l'immersion
+- [x] Installer Ollama
+- [x] Tester 3 ou 4 petits modèles sur des décisions types (menu fermé, réponse JSON)
+- [x] Mesurer : temps de réponse, taux de JSON valides, cohérence des choix, respect de l'immersion
 - [ ] Tester l'accélération Intel (OpenVINO / puce IA)
-- [ ] Choisir le modèle → décision d'architecture n° 3
+- [x] Choisir le modèle → [décision 0003](docs/decisions/0003-choix-du-modele.md) : gemma3:4b (proposée)
+- [ ] Raccourcir les réponses pour viser ≈ 10 s par décision
 
 ## Jalon 2 — Le monde sans IA
 Objectif : un village qui tourne **avec le cerveau rapide seul**.

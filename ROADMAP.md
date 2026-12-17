@@ -6,7 +6,7 @@ Chaque jalon se termine par quelque chose de **visible et testable**. On ne pass
 - [x] Document de conception
 - [x] Décisions d'architecture initiales
 - [x] Mise en place du dépôt et du journal de bord
-- [ ] Publication sur GitHub
+- [x] Publication sur GitHub
 
 ## Jalon 1 — Banc d'essai LLM
 Objectif : savoir **quel modèle** utiliser et **combien de temps** prend un appel sur la machine de référence.

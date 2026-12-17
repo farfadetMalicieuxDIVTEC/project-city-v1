@@ -43,6 +43,31 @@ class Inventaire:
         self.lots = [lot for lot in self.lots if lot[1] > 0]
         return True
 
+    def transferer(self, objet: str, n: int, destination: "Inventaire") -> bool:
+        """Donne n objets à un autre inventaire en gardant leur date de péremption.
+        Rien ne bouge s'il n'y en a pas assez."""
+        if n <= 0:
+            return True
+        if self.quantite(objet) < n:
+            return False
+        lots = sorted((lot for lot in self.lots if lot[0] == objet),
+                      key=lambda lot: float("inf") if lot[2] is None else lot[2])
+        reste = n
+        for lot in lots:
+            pris = min(reste, lot[1])
+            lot[1] -= pris
+            reste -= pris
+            for autre in destination.lots:
+                if autre[0] == objet and autre[2] == lot[2]:
+                    autre[1] += pris
+                    break
+            else:
+                destination.lots.append([objet, pris, lot[2]])
+            if reste == 0:
+                break
+        self.lots = [lot for lot in self.lots if lot[1] > 0]
+        return True
+
     def perimer(self, tick: int) -> Counter:
         """Jette ce qui a pourri. Renvoie ce qui a été jeté."""
         jete = Counter()

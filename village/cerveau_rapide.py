@@ -30,6 +30,7 @@ def notes(v: Villageois, nuit: bool) -> dict:
         "socialiser": b["solitude"] * 0.7 if b["solitude"] > 50 and not nuit else 0,
         "travailler": 0 if nuit else 45,
         "flaner": 10,
+        "troquer": 50 if v.envie_marche and not nuit else 0,
     }
     if not nuit:
         if p == "travail":
@@ -57,6 +58,7 @@ def choisir_tache(v: Villageois, sim) -> Tache:
             "socialiser": _tache_socialiser,
             "travailler": _tache_travailler,
             "flaner": _tache_flaner,
+            "troquer": _tache_troquer,
         }[besoin](v, sim)
         if tache:
             return tache
@@ -106,6 +108,13 @@ def _tache_socialiser(v, sim):
     cases = [(x, y) for x in range(22, 25) for y in range(22, 25)]
     return Tache("socialiser", "retrouve du monde sur la place", "rester",
                  cible=sim.rng.choice(cases), duree=8)
+
+
+def _tache_troquer(v, sim):
+    v.envie_marche = False
+    cases = [(x, y) for x in range(22, 25) for y in range(22, 25)]
+    return Tache("troquer", "va sur la place pour troquer", "rester",
+                 cible=sim.rng.choice(cases), duree=15)
 
 
 def _tache_travailler(v, sim):

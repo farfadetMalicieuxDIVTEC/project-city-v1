@@ -93,7 +93,7 @@ class Simulation:
             return False
         if v.tache.nom == "discuter" and self.temps.est_nuit:
             return True
-        if self.temps.est_nuit and v.tache.nom in ("travailler", "socialiser", "flaner"):
+        if self.temps.est_nuit and v.tache.nom in ("travailler", "socialiser", "flaner", "troquer"):
             return True  # la nuit tombe : on rentre
         return any(v.besoins[besoin] >= SEUIL_CRITIQUE and v.tache.nom != reponse
                    for besoin, reponse in REPONSE_AU_BESOIN.items())
@@ -149,4 +149,5 @@ class Simulation:
             "ia": dict(self.ia),
             "bulles": self.cerveau.bulles() if self.cerveau else [],
             "conversations": self.cerveau.conversations_affichables() if self.cerveau else [],
+            "echanges": self.cerveau.echanges[-40:] if self.cerveau else [],
         }

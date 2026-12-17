@@ -37,8 +37,11 @@ Objectif : un village qui tourne **avec le cerveau rapide seul**, visible sur un
 
 ## Jalon 4 — Parler et troquer
 - [x] Conversations courtes entre voisins (avancé : bulles sur la carte)
-- [ ] Protocole de troc (proposition / contre-proposition / accord)
-- [ ] Promesses, confiance, rumeurs
+- [x] Troc : le code propose des échanges équitables, l'IA marchande et conclut → [décision 0006](docs/decisions/0006-troc.md)
+- [x] Relations et confiance (premiers pas)
+- [x] La place sert de marché
+- [ ] Contre-proposition en plusieurs tours
+- [ ] Promesses, dettes, rumeurs
 
 ## Jalon 5 — L'observateur graphique
 - [x] Carte 2D en direct dans le navigateur (fait au jalon 2)

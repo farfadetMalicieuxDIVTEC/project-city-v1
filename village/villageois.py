@@ -54,6 +54,9 @@ class Villageois:
     plan: str = ""
     priorite: str | None = None  # oriente le cerveau rapide (voir cerveau_rapide.notes)
     souvenirs: list = field(default_factory=list)
+    # nom de l'autre -> {"conversations", "echanges", "confiance"}
+    relations: dict = field(default_factory=dict)
+    envie_marche: bool = False  # il a quelque chose à troquer : il ira sur la place
 
     @property
     def pos(self) -> tuple:
@@ -91,4 +94,5 @@ class Villageois:
             "plan": self.plan,
             "priorite": self.priorite,
             "souvenirs": self.souvenirs[-6:],
+            "relations": self.relations,
         }

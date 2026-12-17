@@ -260,3 +260,20 @@ aside {
 #carte:active { cursor: grabbing; }
 
 [hidden] { display: none !important; }
+
+/* Troc */
+.bulle.troc { background: #fff4d6; border-color: #a06a12; font-weight: 600; }
+.bulle.troc::after { border-top-color: #a06a12; }
+.issue { margin: 8px 0 0; padding: 5px 9px; border-radius: 6px; background: #fff1cf; font-size: .85rem; font-weight: 600; }
+.issue.rate { background: #f3e6e1; color: var(--doux); font-weight: 400; }
+.marche { background: #fff1cf; border: 1px solid #e2c27a; border-radius: 8px; padding: 10px; margin-bottom: 12px; }
+.marche h3 { margin: 0 0 4px; font-size: .95rem; }
+.marche p { margin: 0 0 6px; font-size: .82rem; color: var(--doux); }
+.marche ul { list-style: none; padding: 0; margin: 0; font-size: .85rem; }
+.marche li { padding: 2px 0; }
+.marche time, .relations small { color: var(--doux); font-size: .78rem; margin-right: 4px; }
+.relations { list-style: none; padding: 0; margin: 0; font-size: .88rem; }
+.relations li { display: flex; gap: 8px; align-items: baseline; padding: 3px 0; border-bottom: 1px dashed var(--bord); flex-wrap: wrap; }
+.relations small { margin-left: auto; }
+#journal li.troc { color: #8a5a00; font-weight: 600; }
+#journal li.troc_rate { color: var(--doux); font-style: italic; }

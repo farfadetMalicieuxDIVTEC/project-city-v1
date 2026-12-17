@@ -8,6 +8,11 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Num
 - La vitesse ×1 passe à 1 tick par seconde pour laisser le temps de lire les bulles
 
 ### Ajouté
+- **Le troc** (jalon 4) : les villageois échangent pour de vrai. Le code calcule ce que chacun peut céder et ce qui lui manque, propose des échanges équitables selon la valeur que chacun leur accorde, et l'IA les marchande en conversation (décision 0006)
+- Cadeaux entre villageois généreux, échanges atomiques, denrées qui gardent leur fraîcheur
+- **Relations** : confiance, nombre de conversations et d'échanges, visibles dans la fiche
+- **Marché** : qui a besoin de quelque chose va sur la place ; récapitulatif des échanges dans l'onglet Conversations ; bulle 🤝 sur la carte
+- 9 tests du troc (40 au total)
 - **Nouveau look en pixel art**, dessiné entièrement par le code : herbe, fleurs, chemins, rivière animée, arbres et buissons selon la saison, maisons aux toits colorés, moulin qui tourne, four et forge qui rougeoient, fumée, neige, feuilles, lucioles, nuit éclairée par les fenêtres
 - **Caméra** : molette pour zoomer, glisser pour se déplacer, clic pour suivre un villageois
 - **Personnages détaillés** : coiffure, vêtements, accessoires, marche animée ; âge, caractère et histoire pour chacun ; fiche avec portrait, humeur, pensées, souvenirs et conversations

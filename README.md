@@ -40,7 +40,7 @@ py -m village
 
 La carte s'ouvre dans le navigateur. Boutons ⏸ ×1 ×4 ×16 ×64 pour régler la vitesse. Molette pour zoomer, glisser pour se déplacer, clic sur un villageois pour le suivre et ouvrir sa fiche.
 
-Pour que les villageois **pensent et se parlent**, installer [Ollama](https://ollama.com) puis le modèle : `ollama pull gemma3:4b`. Sans lui, le village vit quand même, mais en silence.
+Pour que les villageois **pensent, se parlent et troquent**, installer [Ollama](https://ollama.com) puis le modèle : `ollama pull gemma3:4b`. Sans lui, le village vit quand même, mais en silence.
 
 Autres commandes :
 

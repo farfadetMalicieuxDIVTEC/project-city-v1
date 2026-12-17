@@ -323,6 +323,11 @@ function rendreFiche(v) {
     </div>
 
     <div class="fiche-section">
+      <h3>Relations</h3>
+      ${rendreRelations(v)}
+    </div>
+
+    <div class="fiche-section">
       <h3>Souvenirs récents</h3>
       ${souvenirs.length ? `<ul class="souvenirs">${souvenirs.slice(-6).reverse().map((s) =>
         `<li>${echapper(s.texte)}</li>`).join("")}</ul>` : `<p class="vide">Rien de marquant pour l'instant.</p>`}
@@ -334,6 +339,33 @@ function rendreFiche(v) {
     </div>`;
 }
 
+function rendreRelations(v) {
+  const liens = Object.entries(v.relations || {}).sort((a, b) => b[1].confiance - a[1].confiance);
+  if (!liens.length) return `<p class="vide">Ne connaît encore personne de près.</p>`;
+  return `<ul class="relations">${liens.map(([nom, r]) => {
+    const niveau = r.confiance >= 8 ? "💛 confiance" : r.confiance >= 3 ? "🙂 s'entendent bien" : "👋 se connaissent";
+    return `<li><b>${echapper(nom)}</b> <span>${niveau}</span>
+      <small>${r.conversations} conversation${r.conversations > 1 ? "s" : ""} · ${r.echanges} échange${r.echanges > 1 ? "s" : ""}</small></li>`;
+  }).join("")}</ul>`;
+}
+
+function rendreMarche() {
+  const echanges = etat.echanges || [];
+  if (!echanges.length) return "";
+  const compte = {};
+  for (const e of echanges) {
+    for (const [o, n] of [e.donne, e.recoit].filter(Boolean)) compte[o] = (compte[o] || 0) + n;
+  }
+  const populaires = Object.entries(compte).sort((a, b) => b[1] - a[1]).slice(0, 4)
+    .map(([o, n]) => `${ICONES_OBJETS[o] || "•"} ${echapper(o)} (${n})`).join(" · ");
+  const derniers = echanges.slice(-5).reverse().map((e) => `<li><time>J${e.jour} ${e.horloge}</time>
+    <b>${echapper(e.donneur)}</b> → <b>${echapper(e.autre)}</b> :
+    ${e.donne[1]} ${ICONES_OBJETS[e.donne[0]] || ""} ${echapper(e.donne[0])}
+    ${e.recoit ? `contre ${e.recoit[1]} ${ICONES_OBJETS[e.recoit[0]] || ""} ${echapper(e.recoit[0])}` : "<i>(cadeau)</i>"}</li>`).join("");
+  return `<div class="marche"><h3>🤝 Marché : ${echanges.length} échange${echanges.length > 1 ? "s" : ""}</h3>
+    <p>Le plus échangé : ${populaires}</p><ul>${derniers}</ul></div>`;
+}
+
 function rendreDialogue(c) {
   const parNom = new Map(etat.villageois.map((v) => [v.nom, v]));
   return `<div class="dialogue">
@@ -343,6 +375,8 @@ function rendreDialogue(c) {
       return `<div class="replique">${v ? `<img src="${portraitDe(v)}" alt="">` : "<span></span>"}
         <p><b>${echapper(r.qui)}</b>${echapper(r.texte)}</p></div>`;
     }).join("")}
+    ${c.echange ? `<p class="issue ${c.echange.startsWith("pas") ? "rate" : ""}">${
+      c.echange.startsWith("pas") ? "✋" : "🤝"} ${echapper(c.echange)}</p>` : ""}
   </div>`;
 }
 
@@ -371,11 +405,11 @@ function rendrePanneau() {
 
   const conversations = etat.conversations || [];
   document.getElementById("nb-conv").textContent = conversations.length || "";
-  document.getElementById("conversations").innerHTML = conversations.length
+  document.getElementById("conversations").innerHTML = rendreMarche() + (conversations.length
     ? conversations.slice().reverse().map((c) => `<li>${rendreDialogue(c)}</li>`).join("")
     : `<p class="vide">Personne n'a encore parlé. ${etat.ia && etat.ia.actif
       ? "Les conversations apparaîtront ici quand deux villageois se croiseront."
-      : "Il faut le cerveau IA (Ollama) pour que les villageois se parlent."}</p>`;
+      : "Il faut le cerveau IA (Ollama) pour que les villageois se parlent."}</p>`);
 
   document.getElementById("journal").innerHTML = etat.evenements.slice(-60).reverse().map((e) =>
     `<li class="${e.type}"><time>J${e.jour} ${e.horloge}</time>${echapper(e.texte)}</li>`).join("");

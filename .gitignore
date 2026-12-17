@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Sauvegardes et parties enregistrées
+*.sqlite
+*.db
+saves/
+
+# Modèles LLM téléchargés
+models/
+*.gguf
+
+# Environnement
+.env
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store

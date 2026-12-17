@@ -1,0 +1,30 @@
+# Décisions d'architecture (ADR)
+
+Chaque choix structurant du projet est noté ici, avec son contexte et ses conséquences.
+Une décision n'est jamais effacée : si elle change, une nouvelle décision la **remplace** et l'ancienne est marquée « remplacée ».
+
+| N° | Titre | Statut | Date |
+|---|---|---|---|
+| [0001](0001-llm-local.md) | LLM 100 % local | Acceptée | 2026-12-17 |
+| [0002](0002-architecture-deux-cerveaux.md) | Architecture « deux cerveaux » | Acceptée | 2026-12-17 |
+
+## Modèle
+
+```markdown
+# NNNN — Titre
+
+- **Statut :** Proposée | Acceptée | Remplacée par NNNN
+- **Date :** AAAA-MM-JJ
+
+## Contexte
+Quel problème, quelles contraintes ?
+
+## Décision
+Ce qu'on a choisi.
+
+## Alternatives écartées
+Ce qu'on n'a pas choisi, et pourquoi.
+
+## Conséquences
+Ce que ça implique, en bien et en moins bien.
+```

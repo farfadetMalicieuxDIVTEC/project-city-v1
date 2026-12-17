@@ -8,37 +8,53 @@
 </head>
 <body>
   <header>
-    <h1>🏘️ Project City v1</h1>
-    <div id="horloge">
+    <h1><span class="logo">🏘️</span> Project City <small>v1</small></h1>
+    <div id="horloge" aria-live="off">
+      <span id="icone-saison">☀️</span>
       <span id="jour">Jour —</span>
       <span id="saison">—</span>
       <span id="heure">--:--</span>
     </div>
     <div id="vitesses" role="group" aria-label="Vitesse de la simulation">
       <button data-vitesse="0" title="Pause">⏸</button>
-      <button data-vitesse="1" title="Vitesse normale : une journée en 72 secondes">×1</button>
-      <button data-vitesse="4">×4</button>
-      <button data-vitesse="16">×16</button>
-      <button data-vitesse="64">×64</button>
+      <button data-vitesse="1" title="Vitesse normale">▶</button>
+      <button data-vitesse="4" title="Rapide">▶▶</button>
+      <button data-vitesse="16" title="Très rapide">×16</button>
+      <button data-vitesse="64" title="Défiler les saisons">×64</button>
     </div>
-    <span id="connexion" class="hors-ligne">connexion…</span>
+    <span id="ia" class="puce" title="État du cerveau IA des villageois">IA …</span>
+    <span id="connexion" class="puce hors-ligne">connexion…</span>
   </header>
 
   <main>
-    <section id="zone-carte">
-      <canvas id="carte" width="768" height="768" aria-label="Carte du village"></canvas>
-      <p class="aide">Clique sur un villageois (sur la carte ou dans la liste) pour suivre ses faits et gestes.</p>
+    <section id="scene">
+      <div id="cadre">
+        <canvas id="carte" width="768" height="768" aria-label="Carte du village"></canvas>
+        <div id="calque" aria-hidden="true"></div>
+        <div id="aide-camera">Molette : zoom · Glisser : se déplacer · Clic : suivre un villageois</div>
+      </div>
     </section>
 
     <aside>
-      <h2>Villageois</h2>
-      <ul id="liste"></ul>
-      <div id="detail" hidden></div>
-      <h2>Journal <span id="filtre"></span></h2>
-      <ol id="journal"></ol>
+      <nav id="onglets" role="tablist">
+        <button role="tab" data-onglet="villageois" class="actif">Villageois</button>
+        <button role="tab" data-onglet="conversations">Conversations <span id="nb-conv"></span></button>
+        <button role="tab" data-onglet="journal">Journal</button>
+      </nav>
+      <div id="panneau-villageois" class="panneau">
+        <div id="fiche" hidden></div>
+        <ul id="liste"></ul>
+      </div>
+      <div id="panneau-conversations" class="panneau" hidden>
+        <ol id="conversations"></ol>
+      </div>
+      <div id="panneau-journal" class="panneau" hidden>
+        <ol id="journal"></ol>
+      </div>
     </aside>
   </main>
 
+  <script src="/rendu.js"></script>
   <script src="/app.js"></script>
 </body>
 </html>

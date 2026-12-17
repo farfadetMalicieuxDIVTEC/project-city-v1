@@ -27,20 +27,24 @@ Objectif : un village qui tourne **avec le cerveau rapide seul**, visible sur un
 - [x] Mode « sans tête » et tests automatiques
 - [x] Carte 2D en direct dans le navigateur (avancé depuis le jalon 5) → [décision 0004](docs/decisions/0004-affichage-web-sans-dependance.md)
 
-## Jalon 3 — Les villageois pensent
-- [ ] Client LLM + file d'attente prioritaire
-- [ ] Plan du jour au réveil, bilan au coucher
-- [ ] Mémoire : journal, importance, résumé nocturne
-- [ ] Tests d'immersion (vocabulaire interdit, filtre de sortie)
+## Jalon 3 — Les villageois pensent 🔄
+- [x] Client LLM + file d'attente prioritaire → [décision 0005](docs/decisions/0005-cerveau-lent-plans-et-conversations.md)
+- [x] Plan du jour au réveil
+- [ ] Bilan au coucher
+- [x] Souvenirs simples (résumé de chaque conversation)
+- [ ] Mémoire complète : importance, résumé nocturne
+- [x] Tests d'immersion (vocabulaire interdit, filtre de sortie)
 
 ## Jalon 4 — Parler et troquer
-- [ ] Conversations courtes entre voisins
+- [x] Conversations courtes entre voisins (avancé : bulles sur la carte)
 - [ ] Protocole de troc (proposition / contre-proposition / accord)
 - [ ] Promesses, confiance, rumeurs
 
 ## Jalon 5 — L'observateur graphique
 - [x] Carte 2D en direct dans le navigateur (fait au jalon 2)
-- [ ] Fiche villageois complète (pensées, relations) — besoins et sac déjà visibles
+- [x] Fiche villageois : portrait, caractère, humeur, pensées, souvenirs, conversations
+- [x] Pixel art, saisons, nuit éclairée, caméra
+- [ ] Relations entre villageois
 - [ ] Tableaux de bord de l'économie
 - [ ] Relecture d'une partie enregistrée
 

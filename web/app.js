@@ -1,277 +1,437 @@
-// Observateur du village : dessine la carte et suit les villageois en direct.
+// Observateur du village : affiche la carte en direct, les fiches et les conversations.
 "use strict";
 
-const CASE = 16;
+const T = Rendu.T;
 const CROISSANCE_CHAMP = 3 * 144; // ticks, comme dans village/donnees.py
-const COULEURS_TERRAIN = {
-  h: "#8cbf6a", f: "#6a9f55", e: "#4a90c2", p: "#a47148", c: "#8b6b4a",
-  r: "#a3a3a3", b: "#8cbf6a", s: "#dccb9f", l: "#cdb894",
-};
-const ICONES_BATIMENTS = { maison: "🏠", four: "🍞", forge: "⚒️", moulin: "🌾", puits: "🪣" };
-const BESOINS = ["faim", "fatigue", "froid", "solitude"];
+const BESOINS = { faim: "Faim", fatigue: "Fatigue", froid: "Froid", solitude: "Solitude" };
+const ICONES_OBJETS = { "blé": "🌾", bois: "🪵", poisson: "🐟", minerai: "🪨", baies: "🫐",
+  farine: "🥣", pain: "🍞", "poisson fumé": "🍢", outil: "🔨" };
+const ICONES_SAISONS = { printemps: "🌸", "été": "☀️", automne: "🍂", hiver: "❄️" };
 
+// La scène est dessinée dans « monde » (la carte entière), puis la caméra en
+// recopie une partie agrandie dans la toile visible.
 const toile = document.getElementById("carte");
-const ctx = toile.getContext("2d");
-const fondTerrain = document.createElement("canvas");
+const ecran = toile.getContext("2d");
+const monde = document.createElement("canvas");
+const ctx = monde.getContext("2d");
+const calque = document.getElementById("calque");
+const camera = { x: 24 * 16, y: 23 * 16, zoom: 3, suivre: true };
 
 let carte = null;
 let etat = null;
-let choisi = null; // id du villageois suivi
-const positions = new Map(); // id -> {x, y} affichées (lissées)
+let choisi = null; // id du villageois dont la fiche est ouverte
+let survole = null;
+let onglet = "villageois";
+const affichage = new Map(); // id -> {x, y, regard, enMarche}
+const portraits = new Map(); // id -> URL d'image
 
-// --- Utilitaires -------------------------------------------------------------
+// --- Utilitaires -----------------------------------------------------------------
 function echapper(texte) {
   const div = document.createElement("div");
-  div.textContent = texte;
+  div.textContent = texte ?? "";
   return div.innerHTML;
 }
 
-function melanger(a, b, t) {
-  const pa = a.match(/\w\w/g).map((h) => parseInt(h, 16));
-  const pb = b.match(/\w\w/g).map((h) => parseInt(h, 16));
-  return `rgb(${pa.map((v, i) => Math.round(v + (pb[i] - v) * t)).join(",")})`;
+function portraitDe(v, echelle = 3) {
+  const cle = `${v.id}-${echelle}`;
+  if (!portraits.has(cle)) portraits.set(cle, Rendu.portrait(v.apparence, echelle).toDataURL());
+  return portraits.get(cle);
 }
 
-// --- Carte fixe --------------------------------------------------------------
-function dessinerFond() {
-  fondTerrain.width = carte.largeur * CASE;
-  fondTerrain.height = carte.hauteur * CASE;
-  const c = fondTerrain.getContext("2d");
-  carte.terrain.forEach((ligne, y) => {
-    [...ligne].forEach((code, x) => {
-      c.fillStyle = COULEURS_TERRAIN[code] || "#000";
-      c.fillRect(x * CASE, y * CASE, CASE, CASE);
-      if (code === "e") { // reflets sur l'eau
-        c.fillStyle = "rgba(255,255,255,.18)";
-        c.fillRect(x * CASE + 3, y * CASE + ((x + y) % 3) * 4 + 2, 6, 1);
-      }
-      if (code === "p") { // planches du pont
-        c.fillStyle = "rgba(0,0,0,.2)";
-        for (let i = 3; i < CASE; i += 4) c.fillRect(x * CASE, y * CASE + i, CASE, 1);
-      }
-      if (code === "r") { // cailloux
-        c.fillStyle = "#8a8a8a";
-        c.fillRect(x * CASE + 3, y * CASE + 4, 4, 3);
-        c.fillRect(x * CASE + 9, y * CASE + 10, 4, 3);
-      }
-    });
-  });
-}
-
-// --- Dessin à chaque image ---------------------------------------------------
-function dessiner(dt) {
-  if (!carte) return;
-  ctx.drawImage(fondTerrain, 0, 0);
-  if (etat) {
-    dessinerRessources(etat.ressources);
-    dessinerBatiments();
-    dessinerFeux(etat.feux);
-    dessinerVillageois(dt);
-    dessinerAmbiance();
-  }
-}
-
-function dessinerRessources(r) {
-  for (const [x, y, etatChamp, pousse] of r.champs) {
-    let couleur = "#8b6b4a";
-    if (etatChamp === 1) couleur = melanger("8b6b4a", "a7c957", Math.min(1, pousse / CROISSANCE_CHAMP));
-    if (etatChamp === 2) couleur = "#e9c46a";
-    ctx.fillStyle = couleur;
-    ctx.fillRect(x * CASE + 1, y * CASE + 1, CASE - 2, CASE - 2);
-    ctx.fillStyle = "rgba(0,0,0,.12)";
-    for (let i = 3; i < CASE; i += 4) ctx.fillRect(x * CASE + 1, y * CASE + i, CASE - 2, 1);
-  }
-  for (const [x, y, stock] of r.arbres) {
-    const cx = x * CASE + CASE / 2, cy = y * CASE + CASE / 2;
-    if (stock === 0) {
-      ctx.fillStyle = "#7a5230";
-      ctx.fillRect(cx - 2, cy - 1, 4, 4);
-      continue;
-    }
-    ctx.fillStyle = "#2f5d34";
-    ctx.beginPath();
-    ctx.arc(cx, cy, 3 + stock * 1.2, 0, Math.PI * 2);
-    ctx.fill();
-  }
-  for (const [x, y, stock] of r.buissons) {
-    const cx = x * CASE + CASE / 2, cy = y * CASE + CASE / 2;
-    ctx.fillStyle = "#4f8a3c";
-    ctx.beginPath();
-    ctx.arc(cx, cy, 6, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = "#c1121f";
-    for (let i = 0; i < stock; i++) {
-      ctx.beginPath();
-      ctx.arc(cx - 3 + (i % 2) * 6, cy - 2 + Math.floor(i / 2) * 4, 1.6, 0, Math.PI * 2);
-      ctx.fill();
-    }
-  }
-}
-
-function dessinerBatiments() {
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  for (const b of carte.batiments) {
-    const cx = b.x * CASE + CASE / 2, cy = b.y * CASE + CASE / 2;
-    ctx.fillStyle = "rgba(255,250,241,.85)";
-    ctx.fillRect(b.x * CASE - 2, b.y * CASE - 2, CASE + 4, CASE + 4);
-    ctx.font = "15px 'Segoe UI Emoji', sans-serif";
-    ctx.fillText(ICONES_BATIMENTS[b.type] || "?", cx, cy + 1);
-    const legende = b.type === "maison" ? b.proprietaire : b.type;
-    if (legende) {
-      ctx.font = "9px 'Segoe UI', sans-serif";
-      ctx.fillStyle = "#3b3024";
-      ctx.fillText(legende, cx, cy + 15);
-    }
-  }
-}
-
-function dessinerFeux(feux) {
-  const t = performance.now() / 200;
-  for (const [x, y] of feux) {
-    const cx = x * CASE + CASE / 2, cy = y * CASE - 4;
-    ctx.fillStyle = `rgba(255,140,0,${0.35 + 0.15 * Math.sin(t + x)})`;
-    ctx.beginPath();
-    ctx.arc(cx, cy, 5, 0, Math.PI * 2);
-    ctx.fill();
-  }
-}
-
-function dessinerVillageois(dt) {
-  const lissage = Math.min(1, dt * 12);
-  for (const v of etat.villageois) {
-    let p = positions.get(v.id);
-    if (!p || Math.abs(p.x - v.x) + Math.abs(p.y - v.y) > 3) p = { x: v.x, y: v.y };
-    p.x += (v.x - p.x) * lissage;
-    p.y += (v.y - p.y) * lissage;
-    positions.set(v.id, p);
-
-    const cx = p.x * CASE + CASE / 2, cy = p.y * CASE + CASE / 2;
-    if (v.id === choisi) {
-      ctx.strokeStyle = "#ffd60a";
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.arc(cx, cy, 12, 0, Math.PI * 2);
-      ctx.stroke();
-    }
-    ctx.fillStyle = v.couleur;
-    ctx.strokeStyle = "white";
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.arc(cx, cy, 8.5, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-    ctx.fillStyle = "white";
-    ctx.font = "bold 10px 'Segoe UI', sans-serif";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText(v.nom[0], cx, cy + 0.5);
-
-    const icone = v.dort ? "💤" : v.affaibli.length ? "❗" : v.action === "manger" ? "🍽️" : "";
-    if (icone) {
-      ctx.font = "11px 'Segoe UI Emoji', sans-serif";
-      ctx.fillText(icone, cx + 10, cy - 10);
-    }
-  }
+function humeur(v) {
+  const [pire, valeur] = Object.entries(v.besoins).sort((a, b) => b[1] - a[1])[0];
+  const cause = { faim: "a faim", fatigue: "est épuisé·e", froid: "a froid", solitude: "se sent seul·e" }[pire];
+  if (valeur < 30) return "😊 De bonne humeur";
+  if (valeur < 55) return `🙂 Ça va (${cause} un peu)`;
+  if (valeur < 80) return `😟 Préoccupé·e : ${cause}`;
+  return `😫 Au bout du rouleau : ${cause}`;
 }
 
 function obscurite(heure) {
-  if (heure < 5 || heure >= 22) return 0.5;
-  if (heure < 7) return 0.5 * (7 - heure) / 2;
-  if (heure >= 19) return 0.5 * (heure - 19) / 3;
+  if (heure < 5 || heure >= 22) return 0.62;
+  if (heure < 7) return 0.62 * (7 - heure) / 2;
+  if (heure >= 19) return 0.62 * (heure - 19) / 3;
   return 0;
 }
 
-function dessinerAmbiance() {
-  const voile = { hiver: "rgba(235,245,255,.22)", automne: "rgba(210,130,50,.08)" }[etat.saison];
-  if (voile) {
-    ctx.fillStyle = voile;
-    ctx.fillRect(0, 0, toile.width, toile.height);
-  }
+// --- Dessin de la scène --------------------------------------------------------------
+function dessiner(dt, temps) {
+  if (!carte || !etat) return;
+  const saison = etat.saison;
   const nuit = obscurite(etat.heure);
-  if (nuit > 0) {
-    ctx.fillStyle = `rgba(12,20,60,${nuit})`;
-    ctx.fillRect(0, 0, toile.width, toile.height);
+  ctx.drawImage(Rendu.fondTerrain(carte, saison), 0, 0);
+  ctx.drawImage(Rendu.vaguesEau(carte, saison, Math.floor(temps / 400) % 4), 0, 0);
+
+  for (const [x, y, e, pousse] of etat.ressources.champs) {
+    Rendu.dessinerChamp(ctx, x, y, e, pousse, CROISSANCE_CHAMP, temps);
+  }
+
+  // Tout ce qui a de la hauteur est trié du haut vers le bas de la carte.
+  const elements = [];
+  for (const [x, y, stock] of etat.ressources.arbres) {
+    elements.push({ y: y * T + 15, dessin: () =>
+      ctx.drawImage(Rendu.spriteArbre(saison, stock, Math.floor(Rendu.hasard(x, y, 3) * 3)), x * T - 4, y * T - 13) });
+  }
+  for (const [x, y, stock] of etat.ressources.buissons) {
+    elements.push({ y: y * T + 12, dessin: () => ctx.drawImage(Rendu.spriteBuisson(saison, stock), x * T, y * T + 2) });
+  }
+
+  const actifs = new Set(etat.villageois
+    .filter((v) => v.action === "fabriquer" && !v.dort)
+    .map((v) => `${v.x},${v.y}`));
+  const feux = new Set(etat.feux.map(([x, y]) => `${x},${y}`));
+  const lumieres = [];
+  const proprietaires = new Map(etat.villageois.map((v) => [v.nom, v]));
+
+  for (const b of carte.batiments) {
+    const cle = `${b.x},${b.y}`;
+    const ox = b.x * T + 8, oy = b.y * T + 16;
+    let sprite;
+    if (b.type === "maison") {
+      const habitant = proprietaires.get(b.proprietaire);
+      const chezLui = habitant && habitant.x === b.x && habitant.y === b.y;
+      const eclairee = feux.has(cle) || (chezLui && !habitant.dort && nuit > 0);
+      sprite = Rendu.spriteMaison(habitant ? habitant.couleur : "#8b3a2f", saison, eclairee);
+      if (eclairee) lumieres.push([ox, oy - 8, 34]);
+      if (feux.has(cle)) Rendu.emettreFumee(ox + 6, oy - 26);
+    } else if (b.type === "four") {
+      sprite = Rendu.spriteFour(saison, actifs.has(cle));
+      if (actifs.has(cle)) { lumieres.push([ox, oy - 4, 30]); Rendu.emettreFumee(ox + 6, oy - 22); }
+    } else if (b.type === "forge") {
+      sprite = Rendu.spriteForge(saison, actifs.has(cle));
+      if (actifs.has(cle)) { lumieres.push([ox, oy - 4, 30]); Rendu.emettreFumee(ox + 8, oy - 29); }
+    } else if (b.type === "moulin") {
+      elements.push({ y: oy, dessin: () => {
+        ctx.drawImage(Rendu.spriteMoulin(saison), ox - 16, oy - 42);
+        Rendu.dessinerAilesMoulin(ctx, ox, oy - 31, temps);
+      } });
+      continue;
+    } else if (b.type === "puits") {
+      sprite = Rendu.spritePuits(saison);
+    }
+    if (sprite) elements.push({ y: oy, dessin: () => ctx.drawImage(sprite, ox - 16, oy - 30) });
+  }
+
+  const lissage = Math.min(1, dt * 10);
+  for (const v of etat.villageois) {
+    let a = affichage.get(v.id);
+    if (!a || Math.abs(a.x - v.x) + Math.abs(a.y - v.y) > 4) a = { x: v.x, y: v.y, regard: 0 };
+    const dx = v.x - a.x, dy = v.y - a.y;
+    a.enMarche = Math.abs(dx) + Math.abs(dy) > 0.05;
+    if (Math.abs(dx) > 0.05) a.regard = Math.sign(dx);
+    else if (!a.enMarche) a.regard = 0;
+    a.x += dx * lissage;
+    a.y += dy * lissage;
+    affichage.set(v.id, a);
+    if (v.dort && v.x === v.maison[0] && v.y === v.maison[1]) continue; // il dort à l'intérieur
+    const sx = a.x * T + 8, sy = a.y * T + 16;
+    elements.push({ y: sy + 0.5, dessin: () => {
+      ctx.fillStyle = "rgba(0,0,0,.28)";
+      ctx.beginPath();
+      ctx.ellipse(sx, sy - 1, 5, 2, 0, 0, Math.PI * 2);
+      ctx.fill();
+      if (v.id === choisi || v.id === survole) {
+        ctx.strokeStyle = v.id === choisi ? "#ffd60a" : "rgba(255,255,255,.8)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.ellipse(sx, sy - 1, 7, 3, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      const pas = a.enMarche ? 1 + (Math.floor(temps / 140) % 2) : 0;
+      ctx.drawImage(Rendu.spritePersonnage(v.apparence, pas, a.regard), Math.round(sx - 6), Math.round(sy - 18));
+    } });
+    if (nuit > 0 && !v.dort) lumieres.push([sx, sy - 8, 12]);
+  }
+
+  elements.sort((a, b) => a.y - b.y);
+  for (const e of elements) e.dessin();
+
+  Rendu.meteo(saison, nuit > 0.2, monde.width, monde.height);
+  Rendu.dessinerParticules(ctx, dt, temps, monde.width, monde.height);
+  if (saison === "automne") { ctx.fillStyle = "rgba(255,140,40,.06)"; ctx.fillRect(0, 0, monde.width, monde.height); }
+  Rendu.dessinerNuit(ctx, nuit, lumieres);
+  filmer(dt);
+  dessinerCalque();
+}
+
+// --- Caméra ---------------------------------------------------------------------
+function ajusterToile() {
+  const r = window.devicePixelRatio || 1;
+  const l = Math.round(toile.clientWidth * r), h = Math.round(toile.clientHeight * r);
+  if (toile.width !== l || toile.height !== h) { toile.width = l; toile.height = h; }
+}
+
+function zoomMin() {
+  return Math.max(toile.width / monde.width, toile.height / monde.height);
+}
+
+function borner() {
+  camera.zoom = Math.min(8, Math.max(zoomMin(), camera.zoom));
+  const demiL = toile.width / 2 / camera.zoom, demiH = toile.height / 2 / camera.zoom;
+  camera.x = Math.min(monde.width - demiL, Math.max(demiL, camera.x));
+  camera.y = Math.min(monde.height - demiH, Math.max(demiH, camera.y));
+}
+
+function filmer(dt) {
+  ajusterToile();
+  const cible = camera.suivre && affichage.get(choisi);
+  if (cible) {
+    const lissage = Math.min(1, dt * 4);
+    camera.x += (cible.x * T + 8 - camera.x) * lissage;
+    camera.y += (cible.y * T + 8 - camera.y) * lissage;
+  }
+  borner();
+  const l = toile.width / camera.zoom, h = toile.height / camera.zoom;
+  ecran.imageSmoothingEnabled = false;
+  ecran.drawImage(monde, camera.x - l / 2, camera.y - h / 2, l, h, 0, 0, toile.width, toile.height);
+}
+
+// Position dans la carte (pixels du monde) -> position à l'écran (pixels CSS).
+function versEcran(x, y) {
+  const r = toile.width / toile.clientWidth;
+  return [((x - camera.x) * camera.zoom + toile.width / 2) / r, ((y - camera.y) * camera.zoom + toile.height / 2) / r];
+}
+
+function versMonde(e) {
+  const rect = toile.getBoundingClientRect();
+  const r = toile.width / rect.width;
+  return [((e.clientX - rect.left) * r - toile.width / 2) / camera.zoom + camera.x,
+    ((e.clientY - rect.top) * r - toile.height / 2) / camera.zoom + camera.y];
+}
+
+toile.addEventListener("wheel", (e) => {
+  e.preventDefault();
+  const [mx, my] = versMonde(e);
+  const avant = camera.zoom;
+  camera.zoom *= e.deltaY < 0 ? 1.15 : 1 / 1.15;
+  borner();
+  const f = avant / camera.zoom; // zoomer vers le curseur
+  camera.x = mx + (camera.x - mx) * f;
+  camera.y = my + (camera.y - my) * f;
+}, { passive: false });
+
+let glisser = null;
+toile.addEventListener("pointerdown", (e) => { glisser = { x: e.clientX, y: e.clientY, bouge: false }; });
+window.addEventListener("pointerup", () => { setTimeout(() => { glisser = null; }, 0); });
+window.addEventListener("pointermove", (e) => {
+  if (!glisser) return;
+  const dx = e.clientX - glisser.x, dy = e.clientY - glisser.y;
+  if (!glisser.bouge && Math.hypot(dx, dy) < 4) return;
+  glisser.bouge = true;
+  camera.suivre = false;
+  const r = toile.width / toile.clientWidth;
+  camera.x -= dx * r / camera.zoom;
+  camera.y -= dy * r / camera.zoom;
+  glisser.x = e.clientX;
+  glisser.y = e.clientY;
+});
+
+// --- Bulles et étiquettes au-dessus de la carte -------------------------------------
+// Chaque bulle est un élément gardé d'une image à l'autre : on ne fait que le déplacer,
+// sinon son animation d'apparition recommencerait sans cesse.
+const elementsCalque = new Map(); // id du villageois -> {el, cle}
+function dessinerCalque() {
+  const bulles = new Map((etat.bulles || []).map((b) => [b.qui, b]));
+  const vus = new Set();
+  for (const v of etat.villageois) {
+    const a = affichage.get(v.id);
+    if (!a || (v.dort && v.x === v.maison[0] && v.y === v.maison[1])) continue;
+    const [x, y] = versEcran(a.x * T + 8, a.y * T - 3);
+    if (x < -50 || y < -50 || x > toile.clientWidth + 50 || y > toile.clientHeight + 80) continue;
+    const bulle = bulles.get(v.id);
+    let classe, html;
+    if (bulle) {
+      classe = `bulle ${bulle.type}`;
+      html = bulle.type === "attente" ? "…" : (bulle.type === "parole" ? `<b>${echapper(v.nom)}</b> ` : "") + echapper(bulle.texte);
+    } else if (v.id === choisi || v.id === survole) {
+      classe = "etiquette";
+      html = echapper(v.nom);
+    } else continue;
+    vus.add(v.id);
+    let e = elementsCalque.get(v.id);
+    if (!e) { e = { el: document.createElement("div"), cle: "" }; calque.appendChild(e.el); elementsCalque.set(v.id, e); }
+    const cle = classe + html;
+    if (e.cle !== cle) {
+      e.cle = cle;
+      e.el.className = classe;
+      e.el.innerHTML = html;
+      e.el.style.animation = "none"; // relance l'apparition seulement quand le texte change
+      void e.el.offsetWidth;
+      e.el.style.animation = "";
+    }
+    const marge = classe.startsWith("bulle") ? Math.min(115, toile.clientWidth / 2) : 30;
+    e.el.style.left = `${Math.min(toile.clientWidth - marge, Math.max(marge, x))}px`;
+    e.el.style.top = `${y}px`;
+  }
+  for (const [id, e] of elementsCalque) {
+    if (!vus.has(id)) { e.el.remove(); elementsCalque.delete(id); }
   }
 }
 
-// --- Panneau -----------------------------------------------------------------
-function barres(besoins) {
-  return BESOINS.map((b) =>
-    `<span class="barre ${b}" title="${b} : ${besoins[b]}"><i style="width:${besoins[b]}%"></i></span>`
-  ).join("");
+// --- Panneau ----------------------------------------------------------------------
+function barre(besoin, valeur) {
+  return `<span class="barre ${besoin}" title="${BESOINS[besoin]} : ${valeur}/100"><i style="width:${valeur}%"></i></span>`;
 }
 
-function mettreAJourPanneau() {
+function rendreListe() {
+  document.getElementById("liste").innerHTML = etat.villageois.map((v) => `
+    <li class="carte-v" data-id="${v.id}">
+      <img src="${portraitDe(v)}" alt="">
+      <span class="nom">${echapper(v.nom)} <small>${echapper(v.libelle)}, ${v.age} ans</small></span>
+      <span class="activite">${v.dort ? "💤 dort" : echapper(v.tache)}${
+        v.affaibli.length ? ` · <span class="alerte">affaibli·e</span>` : ""}</span>
+      <span class="barres">${Object.keys(BESOINS).map((b) => barre(b, v.besoins[b])).join("")}</span>
+    </li>`).join("");
+}
+
+function rendreFiche(v) {
+  const objets = Object.entries(v.inventaire);
+  const souvenirs = v.souvenirs || [];
+  const conversations = (etat.conversations || []).filter((c) => c.participants.includes(v.nom)).slice(-3).reverse();
+  document.getElementById("fiche").innerHTML = `
+    <button class="retour" data-retour>← Tous les villageois</button>
+    <div class="entete-fiche">
+      <img src="${portraitDe(v, 6)}" alt="Portrait de ${echapper(v.nom)}">
+      <div>
+        <h2>${echapper(v.nom)}</h2>
+        <div class="metier">${echapper(v.libelle)}, ${v.age} ans</div>
+        <div class="traits">${v.traits.map((t) => `<span>${echapper(t)}</span>`).join("")}</div>
+      </div>
+    </div>
+    <p class="bio">${echapper(v.bio)}</p>
+    <div class="humeur">${humeur(v)}</div>
+    <div class="activite">${v.dort ? "💤 Dort" : "▸ " + echapper(v.tache)}</div>
+
+    <div class="fiche-section">
+      <h3>Ce qu'il·elle pense</h3>
+      ${v.pensee ? `<div class="pensee">« ${echapper(v.pensee)} »</div>` : `<p class="vide">${
+        etat.ia && etat.ia.actif ? "Pas encore de pensée aujourd'hui." : "Le cerveau IA n'est pas branché."}</p>`}
+      ${v.plan ? `<p><b>Plan du jour :</b> ${echapper(v.plan)}</p>` : ""}
+    </div>
+
+    <div class="fiche-section">
+      <h3>Besoins</h3>
+      ${Object.entries(BESOINS).map(([b, nom]) =>
+        `<div class="besoin"><span>${nom}</span>${barre(b, v.besoins[b])}<span>${v.besoins[b]}</span></div>`).join("")}
+    </div>
+
+    <div class="fiche-section">
+      <h3>Sac</h3>
+      <div class="sac">${objets.length ? objets.map(([o, n]) =>
+        `<span class="objet">${ICONES_OBJETS[o] || "•"} ${n} ${echapper(o)}</span>`).join("") : `<span class="vide">Vide</span>`}
+        ${v.outil ? `<span class="objet">🔨 outil en main (${v.outil} usages)</span>` : ""}</div>
+    </div>
+
+    <div class="fiche-section">
+      <h3>Souvenirs récents</h3>
+      ${souvenirs.length ? `<ul class="souvenirs">${souvenirs.slice(-6).reverse().map((s) =>
+        `<li>${echapper(s.texte)}</li>`).join("")}</ul>` : `<p class="vide">Rien de marquant pour l'instant.</p>`}
+    </div>
+
+    <div class="fiche-section">
+      <h3>Conversations</h3>
+      ${conversations.length ? conversations.map(rendreDialogue).join("") : `<p class="vide">Aucune pour l'instant.</p>`}
+    </div>`;
+}
+
+function rendreDialogue(c) {
+  const parNom = new Map(etat.villageois.map((v) => [v.nom, v]));
+  return `<div class="dialogue">
+    <header>${c.participants.map(echapper).join(" & ")} · jour ${c.jour}, ${c.horloge}</header>
+    ${c.repliques.map((r) => {
+      const v = parNom.get(r.qui);
+      return `<div class="replique">${v ? `<img src="${portraitDe(v)}" alt="">` : "<span></span>"}
+        <p><b>${echapper(r.qui)}</b>${echapper(r.texte)}</p></div>`;
+    }).join("")}
+  </div>`;
+}
+
+function rendrePanneau() {
   document.getElementById("jour").textContent = `Jour ${etat.jour}`;
   document.getElementById("saison").textContent = etat.saison;
+  document.getElementById("icone-saison").textContent = ICONES_SAISONS[etat.saison] || "";
   document.getElementById("heure").textContent = etat.horloge;
   document.querySelectorAll("#vitesses button").forEach((b) =>
     b.classList.toggle("actif", Number(b.dataset.vitesse) === etat.vitesse));
 
-  document.getElementById("liste").innerHTML = etat.villageois.map((v) => `
-    <li class="carte-v ${v.id === choisi ? "choisi" : ""}" data-id="${v.id}">
-      <span class="pastille" style="background:${v.couleur}"></span>
-      <span class="nom">${echapper(v.nom)} <small>${echapper(v.libelle)}</small></span>
-      <span class="tache">${v.dort ? "💤 dort" : echapper(v.tache)}${
-        v.affaibli.length ? ` <span class="alerte">· affaibli·e (${v.affaibli.join(", ")})</span>` : ""}</span>
-      <span class="barres">${barres(v.besoins)}</span>
-    </li>`).join("");
-
-  const detail = document.getElementById("detail");
-  const v = etat.villageois.find((x) => x.id === choisi);
-  if (!v) {
-    detail.hidden = true;
+  const ia = document.getElementById("ia");
+  if (etat.ia && etat.ia.actif) {
+    ia.textContent = `🧠 IA : ${etat.ia.modele}${etat.ia.en_attente ? ` · ${etat.ia.en_attente} en réflexion` : ""}`;
+    ia.classList.remove("hors-ligne");
   } else {
-    detail.hidden = false;
-    const objets = Object.entries(v.inventaire);
-    detail.innerHTML = `
-      <h3>${echapper(v.nom)} <small>(${echapper(v.libelle)})</small></h3>
-      <table>${BESOINS.map((b) => `<tr><td>${b}</td><td>${v.besoins[b]} / 100</td></tr>`).join("")}</table>
-      <h3 style="margin-top:8px">Sac</h3>
-      <table>${objets.length ? objets.map(([o, n]) => `<tr><td>${echapper(o)}</td><td>${n}</td></tr>`).join("")
-        : "<tr><td>vide</td><td></td></tr>"}
-      ${v.outil ? `<tr><td>outil en main</td><td>${v.outil} usages</td></tr>` : ""}</table>
-      <div class="legende"><span><b style="background:var(--faim)"></b>faim</span>
-        <span><b style="background:var(--fatigue)"></b>fatigue</span>
-        <span><b style="background:var(--froid)"></b>froid</span>
-        <span><b style="background:var(--solitude)"></b>solitude</span></div>`;
+    ia.textContent = etat.ia && etat.ia.raison ? `🧠 IA éteinte : ${etat.ia.raison}` : "🧠 IA éteinte";
+    ia.classList.add("hors-ligne");
   }
 
-  const nomChoisi = v ? v.nom : null;
-  document.getElementById("filtre").textContent = nomChoisi ? `— ${nomChoisi}` : "";
-  const evenements = etat.evenements
-    .filter((e) => !nomChoisi || e.qui === nomChoisi || e.qui === null)
-    .slice(-25).reverse();
-  document.getElementById("journal").innerHTML = evenements.map((e) =>
+  const fiche = document.getElementById("fiche");
+  const v = etat.villageois.find((x) => x.id === choisi);
+  fiche.hidden = !v;
+  document.getElementById("liste").hidden = !!v;
+  if (v) rendreFiche(v); else rendreListe();
+
+  const conversations = etat.conversations || [];
+  document.getElementById("nb-conv").textContent = conversations.length || "";
+  document.getElementById("conversations").innerHTML = conversations.length
+    ? conversations.slice().reverse().map((c) => `<li>${rendreDialogue(c)}</li>`).join("")
+    : `<p class="vide">Personne n'a encore parlé. ${etat.ia && etat.ia.actif
+      ? "Les conversations apparaîtront ici quand deux villageois se croiseront."
+      : "Il faut le cerveau IA (Ollama) pour que les villageois se parlent."}</p>`;
+
+  document.getElementById("journal").innerHTML = etat.evenements.slice(-60).reverse().map((e) =>
     `<li class="${e.type}"><time>J${e.jour} ${e.horloge}</time>${echapper(e.texte)}</li>`).join("");
 }
 
-// --- Interactions ------------------------------------------------------------
+// --- Interactions ---------------------------------------------------------------
 function choisir(id) {
   choisi = choisi === id ? null : id;
-  if (etat) mettreAJourPanneau();
+  camera.suivre = true;
+  if (choisi !== null) changerOnglet("villageois");
+  if (etat) rendrePanneau();
 }
 
-// pointerdown plutôt que click : la liste est redessinée 10 fois par seconde.
-document.getElementById("liste").addEventListener("pointerdown", (e) => {
+function changerOnglet(nom) {
+  onglet = nom;
+  document.querySelectorAll("#onglets button").forEach((b) => b.classList.toggle("actif", b.dataset.onglet === nom));
+  for (const n of ["villageois", "conversations", "journal"]) {
+    document.getElementById(`panneau-${n}`).hidden = n !== nom;
+  }
+}
+
+document.getElementById("onglets").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-onglet]");
+  if (b) changerOnglet(b.dataset.onglet);
+});
+
+// pointerdown plutôt que click : le panneau est redessiné plusieurs fois par seconde.
+document.getElementById("panneau-villageois").addEventListener("pointerdown", (e) => {
+  if (e.target.closest("[data-retour]")) return choisir(choisi);
   const li = e.target.closest("[data-id]");
   if (li) choisir(Number(li.dataset.id));
 });
 
-toile.addEventListener("click", (e) => {
-  if (!etat) return;
-  const r = toile.getBoundingClientRect();
-  const x = (e.clientX - r.left) * (toile.width / r.width) / CASE;
-  const y = (e.clientY - r.top) * (toile.height / r.height) / CASE;
-  let meilleur = null, distance = 1.2;
+function villageoisSous(e) {
+  if (!etat) return null;
+  const [x, y] = versMonde(e);
+  let meilleur = null, distance = 10;
   for (const v of etat.villageois) {
-    const p = positions.get(v.id) || v;
-    const d = Math.hypot(p.x + 0.5 - x, p.y + 0.5 - y);
+    const a = affichage.get(v.id);
+    if (!a) continue;
+    const d = Math.hypot(a.x * T + 8 - x, a.y * T + 8 - y);
     if (d < distance) { meilleur = v; distance = d; }
   }
-  if (meilleur) choisir(meilleur.id);
+  return meilleur;
+}
+
+toile.addEventListener("click", (e) => {
+  if (glisser && glisser.bouge) return; // c'était un glissé, pas un clic
+  const v = villageoisSous(e);
+  if (v) choisir(v.id);
 });
+toile.addEventListener("mousemove", (e) => {
+  const v = villageoisSous(e);
+  survole = v ? v.id : null;
+});
+toile.addEventListener("mouseleave", () => { survole = null; });
 
 document.getElementById("vitesses").addEventListener("click", async (e) => {
   const bouton = e.target.closest("button");
@@ -283,25 +443,31 @@ document.getElementById("vitesses").addEventListener("click", async (e) => {
   });
 });
 
-// --- Démarrage ---------------------------------------------------------------
+// --- Démarrage ------------------------------------------------------------------
 async function demarrer() {
   carte = await (await fetch("/carte")).json();
-  toile.width = carte.largeur * CASE;
-  toile.height = carte.hauteur * CASE;
-  dessinerFond();
+  monde.width = carte.largeur * T;
+  monde.height = carte.hauteur * T;
+  ctx.imageSmoothingEnabled = false;
+  ajusterToile();
 
-  const flux = new EventSource("/flux");
   const connexion = document.getElementById("connexion");
-  flux.onopen = () => { connexion.textContent = "en direct"; connexion.classList.remove("hors-ligne"); };
+  const flux = new EventSource("/flux");
+  let dernierPanneau = 0;
+  flux.onopen = () => { connexion.textContent = "● en direct"; connexion.classList.remove("hors-ligne"); };
   flux.onerror = () => { connexion.textContent = "connexion perdue…"; connexion.classList.add("hors-ligne"); };
   flux.onmessage = (m) => {
     etat = JSON.parse(m.data);
-    mettreAJourPanneau();
+    const maintenant = performance.now();
+    if (maintenant - dernierPanneau > 250) { // le panneau n'a pas besoin de 10 images par seconde
+      dernierPanneau = maintenant;
+      rendrePanneau();
+    }
   };
 
   let avant = performance.now();
   const boucle = (maintenant) => {
-    dessiner((maintenant - avant) / 1000);
+    dessiner(Math.min(0.1, (maintenant - avant) / 1000), maintenant);
     avant = maintenant;
     requestAnimationFrame(boucle);
   };

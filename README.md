@@ -38,7 +38,9 @@ py -m village
 
 (Sous macOS ou Linux, remplacer `py` par `python3`.)
 
-La carte s'ouvre dans le navigateur. Boutons ⏸ ×1 ×4 ×16 ×64 pour régler la vitesse ; clic sur un villageois pour le suivre.
+La carte s'ouvre dans le navigateur. Boutons ⏸ ×1 ×4 ×16 ×64 pour régler la vitesse. Molette pour zoomer, glisser pour se déplacer, clic sur un villageois pour le suivre et ouvrir sa fiche.
+
+Pour que les villageois **pensent et se parlent**, installer [Ollama](https://ollama.com) puis le modèle : `ollama pull gemma3:4b`. Sans lui, le village vit quand même, mais en silence.
 
 Autres commandes :
 
@@ -46,6 +48,8 @@ Autres commandes :
 |---|---|
 | `py -m village --sans-affichage --jours 40` | Simule 40 jours sans affichage et résume l'état du village |
 | `py -m village --graine 7` | Un autre village (même graine = même histoire) |
+| `py -m village --sans-ia` | Sans le modèle de langage |
+| `py -m village --modele qwen3:4b` | Avec un autre modèle Ollama |
 | `py -m unittest` | Lance les tests |
 
 ## Documentation

@@ -20,15 +20,25 @@ PROVISIONS = 4  # nombre de portions rapportées quand on va chercher à manger
 def notes(v: Villageois, nuit: bool) -> dict:
     """Note d'urgence de chaque besoin. La plus haute l'emporte."""
     b = v.besoins
-    return {
+    p = v.priorite  # le plan du jour choisi par l'IA, s'il y en a un
+    seuil_vivres = 15 if p == "provisions" else 25
+    n = {
         "dormir": b["fatigue"] + (60 if nuit else 0) if (nuit or b["fatigue"] > 50) else 0,
-        "manger": b["faim"] * 1.3 if b["faim"] > 35 or (b["faim"] > 25 and not nuit
+        "manger": b["faim"] * 1.3 if b["faim"] > 35 or (b["faim"] > seuil_vivres and not nuit
                                                           and not a_des_vivres(v)) else 0,
         "chauffer": b["froid"] * 1.2 if b["froid"] > 35 else 0,
         "socialiser": b["solitude"] * 0.7 if b["solitude"] > 50 and not nuit else 0,
         "travailler": 0 if nuit else 45,
         "flaner": 10,
     }
+    if not nuit:
+        if p == "travail":
+            n["travailler"] += 10
+        elif p == "compagnie" and b["solitude"] > 25:
+            n["socialiser"] = max(n["socialiser"], 30 + b["solitude"] * 0.5)
+        elif p == "repos":
+            n["flaner"] = 40
+    return n
 
 
 def a_des_vivres(v: Villageois) -> bool:

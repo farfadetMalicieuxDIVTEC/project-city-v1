@@ -21,6 +21,18 @@ def resumer(sim: Simulation, duree: float) -> None:
     print("\nÉvénements :", dict(sim.compteur_evenements.most_common()))
 
 
+def brancher_ia(sim: Simulation, modele: str | None) -> None:
+    from .llm import MODELE_PAR_DEFAUT, ClientOllama, FileReflexions
+    client = ClientOllama(modele or MODELE_PAR_DEFAUT)
+    raison = client.verifier()
+    if raison:
+        sim.ia["raison"] = raison
+        print(f"IA éteinte : {raison}. Le village vivra sans pensées ni paroles.")
+        return
+    sim.brancher_ia(FileReflexions(client, lambda: sim.temps.tick), client.modele)
+    print(f"IA branchée : {client.modele} (via Ollama).")
+
+
 def main() -> None:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
@@ -30,9 +42,13 @@ def main() -> None:
     p.add_argument("--graine", type=int, default=42, help="graine du hasard (même graine = même village)")
     p.add_argument("--port", type=int, default=8000)
     p.add_argument("--sans-navigateur", action="store_true", help="ne pas ouvrir le navigateur")
+    p.add_argument("--sans-ia", action="store_true", help="ne pas brancher le modèle de langage")
+    p.add_argument("--modele", default=None, help="modèle Ollama à utiliser (défaut : gemma3:4b)")
     args = p.parse_args()
 
     sim = Simulation(graine=args.graine)
+    if not args.sans_affichage and not args.sans_ia:
+        brancher_ia(sim, args.modele)
     if args.sans_affichage:
         debut = time.perf_counter()
         sim.avancer(args.jours * TICKS_PAR_JOUR)

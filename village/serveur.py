@@ -14,10 +14,9 @@ from pathlib import Path
 from .simulation import Simulation
 
 WEB = Path(__file__).resolve().parent.parent / "web"
-FICHIERS = {"/": ("index.html", "text/html; charset=utf-8"),
-            "/app.js": ("app.js", "text/javascript; charset=utf-8"),
-            "/style.css": ("style.css", "text/css; charset=utf-8")}
-TICKS_PAR_SECONDE = 2  # à la vitesse ×1 : une journée simulée dure 72 secondes
+TYPES = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8",
+         ".css": "text/css; charset=utf-8"}
+TICKS_PAR_SECONDE = 1  # à la vitesse ×1 : une journée simulée dure 2 min 24, le temps de lire les bulles
 VITESSES = (0, 1, 4, 16, 64)
 IMAGES_PAR_SECONDE = 10
 
@@ -65,9 +64,9 @@ def fabriquer_gestionnaire(moteur: Moteur):
             self.wfile.write(corps)
 
         def do_GET(self):
-            if self.path in FICHIERS:
-                nom, type_ = FICHIERS[self.path]
-                return self._envoyer((WEB / nom).read_bytes(), type_)
+            fichier = self._fichier_web()
+            if fichier:
+                return self._envoyer(fichier.read_bytes(), TYPES[fichier.suffix])
             if self.path == "/carte":
                 with moteur.verrou:
                     carte = moteur.sim.carte.statique()
@@ -76,6 +75,14 @@ def fabriquer_gestionnaire(moteur: Moteur):
             if self.path == "/flux":
                 return self._diffuser()
             self._envoyer(b"Introuvable", "text/plain; charset=utf-8", 404)
+
+        def _fichier_web(self):
+            """Un fichier du dossier web/, sans jamais pouvoir en sortir."""
+            nom = "index.html" if self.path == "/" else self.path.lstrip("/")
+            if "/" in nom or "\\" in nom or ".." in nom:
+                return None
+            fichier = WEB / nom
+            return fichier if fichier.suffix in TYPES and fichier.is_file() else None
 
         def do_POST(self):
             if self.path != "/vitesse":

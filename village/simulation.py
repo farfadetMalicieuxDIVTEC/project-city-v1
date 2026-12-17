@@ -23,6 +23,8 @@ ANNONCES_SAISON = {"printemps": "Le printemps revient.", "été": "L'été comme
 
 class Simulation:
     def __init__(self, graine: int = 42, saison_depart: str = "été", heure_depart: int = 6):
+        self.cerveau = None  # le cerveau lent (IA), branché par brancher_ia()
+        self.ia = {"actif": False, "modele": None, "raison": "désactivée", "en_attente": 0}
         self.rng = random.Random(graine)
         self.carte = Carte(graine)
         self.temps = Temps.a_heure(1, heure_depart, SAISONS.index(saison_depart))
@@ -39,6 +41,11 @@ class Simulation:
                 v.inventaire.ajouter(objet, n, self.temps.tick)
             self.villageois.append(v)
         self.noter(None, "jour", f"Jour 1 — {self.temps.saison}. Le village s'éveille.")
+
+    def brancher_ia(self, file, modele: str) -> None:
+        from .cerveau_lent import CerveauLent
+        self.cerveau = CerveauLent(self, file, modele)
+        self.ia = {"actif": True, "modele": modele, "raison": None, "en_attente": 0}
 
     # --- Journal ---------------------------------------------------------------
     def noter(self, v: Villageois | None, type_: str, texte: str) -> None:
@@ -67,6 +74,9 @@ class Simulation:
             if v.tache is None or self._doit_interrompre(v):
                 v.tache = cerveau_rapide.choisir_tache(v, self)
             cerveau_rapide.executer(v, self)
+        if self.cerveau:
+            self.cerveau.pas()
+            self.ia["en_attente"] = self.cerveau.file.taille()
         saison_avant = t.saison
         t.avancer()
         if t.debut_de_jour:
@@ -81,6 +91,8 @@ class Simulation:
     def _doit_interrompre(self, v: Villageois) -> bool:
         if v.tache.nom in ("dormir", "manger"):
             return False
+        if v.tache.nom == "discuter" and self.temps.est_nuit:
+            return True
         if self.temps.est_nuit and v.tache.nom in ("travailler", "socialiser", "flaner"):
             return True  # la nuit tombe : on rentre
         return any(v.besoins[besoin] >= SEUIL_CRITIQUE and v.tache.nom != reponse
@@ -134,4 +146,7 @@ class Simulation:
             "ressources": self.carte.dynamique(),
             "feux": [list(m) for m in self.feux],
             "evenements": list(self.evenements)[-nb_evenements:],
+            "ia": dict(self.ia),
+            "bulles": self.cerveau.bulles() if self.cerveau else [],
+            "conversations": self.cerveau.conversations_affichables() if self.cerveau else [],
         }

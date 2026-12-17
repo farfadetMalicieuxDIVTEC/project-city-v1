@@ -4,7 +4,15 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Num
 
 ## [Non publié]
 
+### Modifié
+- La vitesse ×1 passe à 1 tick par seconde pour laisser le temps de lire les bulles
+
 ### Ajouté
+- **Nouveau look en pixel art**, dessiné entièrement par le code : herbe, fleurs, chemins, rivière animée, arbres et buissons selon la saison, maisons aux toits colorés, moulin qui tourne, four et forge qui rougeoient, fumée, neige, feuilles, lucioles, nuit éclairée par les fenêtres
+- **Caméra** : molette pour zoomer, glisser pour se déplacer, clic pour suivre un villageois
+- **Personnages détaillés** : coiffure, vêtements, accessoires, marche animée ; âge, caractère et histoire pour chacun ; fiche avec portrait, humeur, pensées, souvenirs et conversations
+- **Les villageois pensent et se parlent** grâce à gemma3:4b : plan du jour au réveil, conversations en bulles sur la carte, onglet Conversations (décision 0005)
+- Filtre d'immersion partagé (`village/immersion.py`), option `--sans-ia`, 31 tests
 - **Le village vit** (jalon 2) : carte générée, temps et saisons, nature qui repousse, 8 villageois avec besoins, inventaire et denrées périssables, récoltes et recettes, cerveau rapide
 - **Carte en direct dans le navigateur** : `py -m village`, vitesses ×1 à ×64, suivi d'un villageois, journal
 - Mode sans affichage (`--sans-affichage --jours N`) et 24 tests automatiques

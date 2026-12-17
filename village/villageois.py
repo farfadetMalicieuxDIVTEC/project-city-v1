@@ -38,6 +38,10 @@ class Villageois:
     maison: tuple
     x: int
     y: int
+    age: int = 30
+    traits: list = field(default_factory=list)
+    bio: str = ""
+    apparence: dict = field(default_factory=dict)
     besoins: dict = field(default_factory=lambda: {
         "faim": 20.0, "fatigue": 10.0, "froid": 0.0, "solitude": 20.0})
     inventaire: Inventaire = field(default_factory=Inventaire)
@@ -45,6 +49,11 @@ class Villageois:
     usure_outil: int = 0  # usages restants de l'outil en main (0 = pas d'outil)
     dort: bool = False
     affaibli: set = field(default_factory=set)  # besoins au niveau critique
+    # Vie intérieure, remplie par le cerveau lent (l'IA) :
+    pensee: str = ""
+    plan: str = ""
+    priorite: str | None = None  # oriente le cerveau rapide (voir cerveau_rapide.notes)
+    souvenirs: list = field(default_factory=list)
 
     @property
     def pos(self) -> tuple:
@@ -64,6 +73,10 @@ class Villageois:
             "nom": self.nom,
             "libelle": self.libelle,
             "couleur": self.couleur,
+            "age": self.age,
+            "traits": self.traits,
+            "bio": self.bio,
+            "apparence": self.apparence,
             "x": self.x,
             "y": self.y,
             "maison": list(self.maison),
@@ -74,4 +87,8 @@ class Villageois:
             "dort": self.dort,
             "affaibli": sorted(self.affaibli),
             "outil": self.usure_outil,
+            "pensee": self.pensee,
+            "plan": self.plan,
+            "priorite": self.priorite,
+            "souvenirs": self.souvenirs[-6:],
         }

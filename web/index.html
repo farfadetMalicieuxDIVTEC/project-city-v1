@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Project City v1 — le village</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header>
+    <h1>🏘️ Project City v1</h1>
+    <div id="horloge">
+      <span id="jour">Jour —</span>
+      <span id="saison">—</span>
+      <span id="heure">--:--</span>
+    </div>
+    <div id="vitesses" role="group" aria-label="Vitesse de la simulation">
+      <button data-vitesse="0" title="Pause">⏸</button>
+      <button data-vitesse="1" title="Vitesse normale : une journée en 72 secondes">×1</button>
+      <button data-vitesse="4">×4</button>
+      <button data-vitesse="16">×16</button>
+      <button data-vitesse="64">×64</button>
+    </div>
+    <span id="connexion" class="hors-ligne">connexion…</span>
+  </header>
+
+  <main>
+    <section id="zone-carte">
+      <canvas id="carte" width="768" height="768" aria-label="Carte du village"></canvas>
+      <p class="aide">Clique sur un villageois (sur la carte ou dans la liste) pour suivre ses faits et gestes.</p>
+    </section>
+
+    <aside>
+      <h2>Villageois</h2>
+      <ul id="liste"></ul>
+      <div id="detail" hidden></div>
+      <h2>Journal <span id="filtre"></span></h2>
+      <ol id="journal"></ol>
+    </aside>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>

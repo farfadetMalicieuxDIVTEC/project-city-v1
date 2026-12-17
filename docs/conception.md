@@ -85,8 +85,8 @@ Les baies sont un **filet de sécurité** : n'importe qui peut en cueillir, mais
 |---|---|---|---|
 | Farine | 2 blé | Moulin | Longtemps |
 | Pain | 1 farine + 1 bois | Four | 3 jours |
-| Poisson fumé | 2 poissons + 1 bois | Four | 10 jours |
-| Planches | 2 bois | Atelier | Toujours |
+| Poisson fumé (×2) | 2 poissons + 1 bois | Four | 10 jours |
+| Planches | 2 bois | Atelier | Toujours *(pas encore en jeu : utile quand on construira)* |
 | Outil | 1 minerai + 1 bois | Forge | S'use à l'usage |
 
 ### 4.3 Pourquoi ces règles créent une économie
@@ -96,6 +96,8 @@ Les baies sont un **filet de sécurité** : n'importe qui peut en cueillir, mais
 - **Les recettes en chaîne** (blé → farine → pain) → dépendances entre métiers.
 
 ---
+
+> Les valeurs exactes (durées, rendements, vitesses des besoins) sont réglées dans [`village/donnees.py`](../village/donnees.py).
 
 ## 5. Les villageois
 
@@ -274,7 +276,7 @@ Limite assumée : un LLM sait, au fond, qu'il est un LLM. On ne crée pas une vr
 │     Journal d'événements ──► SQLite (sauvegardes)        │
 │               │                                          │
 └───────────────┼──────────────────────────────────────────┘
-                │ WebSocket (état du monde en direct)
+                │ Server-Sent Events (état du monde en direct)
                 ▼
 ┌──────────────────────────────────────────────────────────┐
 │              OBSERVATEUR (navigateur web)                 │
@@ -288,9 +290,9 @@ Limite assumée : un LLM sait, au fond, qu'il est un LLM. On ne crée pas une vr
 | LLM | Ollama, `gemma3:4b` (secours : `qwen3:4b`), choisi par banc d'essai → [ADR 0003](decisions/0003-choix-du-modele.md) | Local, gratuit, facile à changer |
 | Sortie structurée | Mode JSON / grammaire de sortie d'Ollama | Fiabilise les petits modèles |
 | Stockage | SQLite | Un seul fichier, sauvegarde et relecture |
-| Communication | WebSocket | Affichage en direct |
-| Affichage | Page web (Canvas 2D ou Phaser) | Rien à installer, facile à partager |
-| Tests | pytest | Règles du monde, troc, immersion |
+| Communication | Server-Sent Events (bibliothèque standard) → [ADR 0004](decisions/0004-affichage-web-sans-dependance.md) | Affichage en direct, rien à installer |
+| Affichage | Page web, Canvas 2D sans bibliothèque | Rien à installer, facile à partager |
+| Tests | unittest (bibliothèque standard) | Règles du monde, troc, immersion |
 
 Le moteur doit pouvoir tourner **sans affichage** (mode « sans tête ») pour les tests et les longues simulations.
 

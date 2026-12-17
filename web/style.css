@@ -1,0 +1,133 @@
+:root {
+  --fond: #f4efe6;
+  --panneau: #fffaf1;
+  --encre: #3b3024;
+  --doux: #8a7a66;
+  --bord: #e2d6c3;
+  --accent: #c8553d;
+  --faim: #d1495b;
+  --fatigue: #8d6cab;
+  --froid: #3d85c6;
+  --solitude: #e0a458;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: "Segoe UI", system-ui, sans-serif;
+  background: var(--fond);
+  color: var(--encre);
+}
+
+header {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 10px 20px;
+  background: var(--panneau);
+  border-bottom: 1px solid var(--bord);
+  flex-wrap: wrap;
+}
+
+h1 { font-size: 1.2rem; margin: 0; }
+h2 { font-size: 0.95rem; margin: 16px 0 8px; text-transform: uppercase; letter-spacing: .05em; color: var(--doux); }
+
+#horloge { display: flex; gap: 14px; font-variant-numeric: tabular-nums; }
+#horloge span { font-weight: 600; }
+#saison { text-transform: capitalize; }
+
+#vitesses button {
+  border: 1px solid var(--bord);
+  background: white;
+  border-radius: 6px;
+  padding: 4px 10px;
+  cursor: pointer;
+  font: inherit;
+}
+#vitesses button.actif { background: var(--encre); color: white; border-color: var(--encre); }
+
+#connexion { margin-left: auto; font-size: .8rem; color: var(--doux); }
+#connexion.hors-ligne { color: var(--accent); }
+
+main {
+  display: grid;
+  grid-template-columns: minmax(0, 768px) minmax(300px, 1fr);
+  gap: 20px;
+  padding: 20px;
+  align-items: start;
+}
+
+#carte {
+  width: 100%;
+  height: auto;
+  border-radius: 10px;
+  box-shadow: 0 2px 10px rgba(59, 48, 36, .15);
+  cursor: pointer;
+  image-rendering: pixelated;
+}
+
+.aide { color: var(--doux); font-size: .85rem; margin: 6px 0 0; }
+
+aside {
+  background: var(--panneau);
+  border: 1px solid var(--bord);
+  border-radius: 10px;
+  padding: 4px 16px 16px;
+  max-height: calc(100vh - 100px);
+  overflow-y: auto;
+}
+
+#liste { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+
+.carte-v {
+  display: grid;
+  grid-template-columns: 14px 1fr;
+  gap: 2px 8px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  cursor: pointer;
+  border: 1px solid transparent;
+}
+.carte-v:hover { background: #f6eedf; }
+.carte-v.choisi { border-color: var(--encre); background: #f6eedf; }
+.pastille { width: 12px; height: 12px; border-radius: 50%; margin-top: 4px; }
+.nom { font-weight: 600; }
+.nom small { font-weight: 400; color: var(--doux); }
+.tache { grid-column: 2; font-size: .82rem; color: var(--doux); }
+.alerte { color: var(--accent); font-weight: 600; }
+
+.barres { grid-column: 2; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-top: 2px; }
+.barre { height: 5px; background: #ece3d3; border-radius: 3px; overflow: hidden; }
+.barre i { display: block; height: 100%; }
+.barre.faim i { background: var(--faim); }
+.barre.fatigue i { background: var(--fatigue); }
+.barre.froid i { background: var(--froid); }
+.barre.solitude i { background: var(--solitude); }
+
+#detail {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: white;
+  border: 1px solid var(--bord);
+  font-size: .9rem;
+}
+#detail h3 { margin: 0 0 6px; font-size: 1rem; }
+#detail table { width: 100%; border-collapse: collapse; }
+#detail td { padding: 2px 0; }
+#detail td:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+.legende { display: flex; gap: 10px; font-size: .75rem; color: var(--doux); margin-top: 6px; flex-wrap: wrap; }
+.legende b { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 3px; }
+
+#filtre { text-transform: none; letter-spacing: 0; }
+
+#journal { list-style: none; padding: 0; margin: 0; font-size: .85rem; }
+#journal li { padding: 3px 0; border-bottom: 1px dashed var(--bord); }
+#journal time { color: var(--doux); font-variant-numeric: tabular-nums; margin-right: 6px; }
+#journal li.saison, #journal li.jour { font-weight: 600; }
+#journal li.affaibli, #journal li.perime, #journal li.outil { color: var(--accent); }
+
+@media (max-width: 900px) {
+  main { grid-template-columns: 1fr; }
+}

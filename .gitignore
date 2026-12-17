@@ -20,3 +20,6 @@ models/
 .idea/
 Thumbs.db
 .DS_Store
+
+# Réglages locaux de Claude Code
+.claude/

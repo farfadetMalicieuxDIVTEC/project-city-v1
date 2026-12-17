@@ -17,13 +17,15 @@ Objectif : savoir **quel modèle** utiliser et **combien de temps** prend un app
 - [x] Choisir le modèle → [décision 0003](docs/decisions/0003-choix-du-modele.md) : gemma3:4b (acceptée)
 - [x] Raccourcir les réponses : 11,5 s par décision au lieu de 19 s
 
-## Jalon 2 — Le monde sans IA
-Objectif : un village qui tourne **avec le cerveau rapide seul**.
-- [ ] Carte, temps, saisons, ressources qui repoussent
-- [ ] Villageois avec besoins, inventaire, déplacements
-- [ ] Récolte et recettes
-- [ ] Journal d'événements + sauvegarde SQLite
-- [ ] Mode « sans tête » et tests automatiques
+## Jalon 2 — Le monde sans IA 🔄 (presque terminé)
+Objectif : un village qui tourne **avec le cerveau rapide seul**, visible sur une carte.
+- [x] Carte, temps, saisons, ressources qui repoussent
+- [x] Villageois avec besoins, inventaire, déplacements
+- [x] Récolte et recettes
+- [x] Journal d'événements (en mémoire)
+- [ ] Sauvegarde SQLite (mettre en pause, reprendre, revoir une partie)
+- [x] Mode « sans tête » et tests automatiques
+- [x] Carte 2D en direct dans le navigateur (avancé depuis le jalon 5) → [décision 0004](docs/decisions/0004-affichage-web-sans-dependance.md)
 
 ## Jalon 3 — Les villageois pensent
 - [ ] Client LLM + file d'attente prioritaire
@@ -37,8 +39,8 @@ Objectif : un village qui tourne **avec le cerveau rapide seul**.
 - [ ] Promesses, confiance, rumeurs
 
 ## Jalon 5 — L'observateur graphique
-- [ ] Carte 2D en direct dans le navigateur
-- [ ] Fiche villageois (pensées, besoins, relations)
+- [x] Carte 2D en direct dans le navigateur (fait au jalon 2)
+- [ ] Fiche villageois complète (pensées, relations) — besoins et sac déjà visibles
 - [ ] Tableaux de bord de l'économie
 - [ ] Relecture d'une partie enregistrée
 

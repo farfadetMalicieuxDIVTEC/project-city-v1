@@ -2,7 +2,7 @@
 
 **Une simulation de village où de petits agents IA vivent, travaillent, troquent et se parlent, sans savoir qu'ils sont dans une simulation.**
 
-> 🚧 Projet en phase de préparation : la conception est faite et le modèle de langage est choisi. La simulation elle-même n'est pas encore codée.
+> 🚧 Projet en construction. Le village vit déjà sur une carte, mais sans IA pour l'instant : les villageois suivent des règles simples. Le cerveau IA arrive au jalon 3.
 > Suivez l'avancement jour par jour dans le [journal de bord](journal/).
 
 ---
@@ -26,6 +26,28 @@ Spécialisation ? Dettes ? Une monnaie spontanée ? Des inégalités ?
 - 🎭 **Immersion totale** : rien de ce que perçoit un villageois ne trahit la simulation.
 - 🔍 **Tout est observable** : chaque échange, parole et pensée est enregistré et peut être rejoué.
 
+## Lancer le village
+
+Il suffit de [Python](https://www.python.org/) 3.12 ou plus récent. Rien d'autre à installer.
+
+```
+git clone https://github.com/farfadetMalicieuxDIVTEC/project-city-v1.git
+cd project-city-v1
+py -m village
+```
+
+(Sous macOS ou Linux, remplacer `py` par `python3`.)
+
+La carte s'ouvre dans le navigateur. Boutons ⏸ ×1 ×4 ×16 ×64 pour régler la vitesse ; clic sur un villageois pour le suivre.
+
+Autres commandes :
+
+| Commande | Effet |
+|---|---|
+| `py -m village --sans-affichage --jours 40` | Simule 40 jours sans affichage et résume l'état du village |
+| `py -m village --graine 7` | Un autre village (même graine = même histoire) |
+| `py -m unittest` | Lance les tests |
+
 ## Documentation
 
 | Document | Contenu |
@@ -42,7 +64,7 @@ Spécialisation ? Dettes ? Une monnaie spontanée ? Des inégalités ?
 |---|---|
 | 0. Conception | ✅ Terminé |
 | 1. Banc d'essai LLM | ✅ `gemma3:4b` retenu, 11,5 s par décision : [résultats](bench/resultats/2026-12-17_1028.md) |
-| 2. Monde sans IA | ⏳ |
+| 2. Monde sans IA + carte | ✅ Le village vit sur la carte (sauvegarde encore à faire) |
 | 3. Premiers villageois pensants | ⏳ |
 | 4. Troc | ⏳ |
 | 5. Observateur graphique | ⏳ |

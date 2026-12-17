@@ -7,7 +7,7 @@ Le but : que n'importe qui puisse suivre l'histoire du projet, comprendre pourqu
 
 | Date | Résumé |
 |---|---|
-| [2026-12-17](2026-12-17.md) | Naissance du projet : vision, conception, publication GitHub, banc d'essai des modèles |
+| [2026-12-17](2026-12-17.md) | Naissance du projet : conception, GitHub, choix du modèle, le village prend vie sur une carte |
 
 ## Modèle d'entrée
 

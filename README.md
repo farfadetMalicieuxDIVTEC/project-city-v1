@@ -2,7 +2,7 @@
 
 **Une simulation de village où de petits agents IA vivent, travaillent, troquent et se parlent, sans savoir qu'ils sont dans une simulation.**
 
-> 🚧 Projet en phase de préparation : la conception est faite, les modèles de langage sont en cours d'évaluation. La simulation elle-même n'est pas encore codée.
+> 🚧 Projet en phase de préparation : la conception est faite et le modèle de langage est choisi. La simulation elle-même n'est pas encore codée.
 > Suivez l'avancement jour par jour dans le [journal de bord](journal/).
 
 ---
@@ -41,7 +41,7 @@ Spécialisation ? Dettes ? Une monnaie spontanée ? Des inégalités ?
 | Jalon | État |
 |---|---|
 | 0. Conception | ✅ Terminé |
-| 1. Banc d'essai LLM | 🔄 Presque terminé : [résultats](bench/resultats/2026-12-17_1017.md) |
+| 1. Banc d'essai LLM | ✅ `gemma3:4b` retenu, 11,5 s par décision : [résultats](bench/resultats/2026-12-17_1028.md) |
 | 2. Monde sans IA | ⏳ |
 | 3. Premiers villageois pensants | ⏳ |
 | 4. Troc | ⏳ |

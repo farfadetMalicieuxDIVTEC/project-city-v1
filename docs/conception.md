@@ -304,12 +304,12 @@ Machine de référence : portable Intel Core Ultra 7 255U, 16 Go de mémoire, gr
 
 | Hypothèse | Valeur estimée |
 |---|---|
-| Durée d'un appel LLM | **19 s mesurées** avec gemma3:4b (objectif après optimisation : ≈ 10 s) |
+| Durée d'un appel LLM | **11,5 s mesurées** avec gemma3:4b et des réponses courtes |
 | Appels par villageois et par jour | 4 à 6 |
 | Villageois | 8 |
-| **Durée réelle d'une journée simulée** | **≈ 13 minutes aujourd'hui, ≈ 7 minutes visé** |
+| **Durée réelle d'une journée simulée** | **≈ 8 minutes** |
 
-Mesures du banc d'essai du 17 décembre 2026 ([rapport](../bench/resultats/2026-12-17_1017.md)). Le temps dépend surtout de la **longueur des réponses** : les raccourcir est le premier levier. Les gains possibles via l'accélération Intel (OpenVINO, puce IA) restent à tester.
+Mesures du banc d'essai du 17 décembre 2026 ([rapport](../bench/resultats/2026-12-17_1028.md)). Le temps dépend surtout de la **longueur des réponses** : les raccourcir est le premier levier. Les gains possibles via l'accélération Intel (OpenVINO, puce IA) restent à tester.
 
 ---
 

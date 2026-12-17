@@ -1,6 +1,6 @@
 # 0003 — Choix du modèle : gemma3:4b
 
-- **Statut :** Proposée
+- **Statut :** Acceptée (validée le 2026-12-17)
 - **Date :** 2026-12-17
 
 ## Contexte
@@ -33,3 +33,14 @@ Observations qualitatives (lecture des pensées et paroles) :
 - La consigne devra préciser le **ton** (parler simplement, sans grossièretés) et rappeler que **l'argent n'existe pas**.
 - La détection des mots hors-monde doit être élargie aux **anachronismes** (argent, client, payer en monnaie…).
 - Le client LLM reste interchangeable : refaire ce banc d'essai à chaque nouveau modèle prometteur.
+
+## Mise à jour du 2026-12-17 : consigne version 2
+Après raccourcissement des réponses (pensée ≤ 160 caractères, parole ≤ 140), consigne précisant le ton et l'absence d'argent, et détection des anachronismes ([rapport](../../bench/resultats/2026-12-17_1028.md)) :
+
+| Modèle | Temps moyen / décision | Choix cohérents | Immersion | Ton correct |
+|---|---|---|---|---|
+| `gemma3:4b` | **11,5 s** (au lieu de 19,0) | **100 %** | 100 % | 100 % |
+| `qwen3:4b` | 12,2 s (au lieu de 18,4) | 86 % (au lieu de 95) | 90 % | 100 % |
+
+Le choix de gemma3:4b est confirmé : il garde sa justesse avec des réponses courtes, alors que qwen3:4b perd en qualité.
+Effet secondaire : la limite de longueur coupe parfois une parole en plein mot ; à régler au jalon 3 (consigne plus brève plutôt que coupure brutale).

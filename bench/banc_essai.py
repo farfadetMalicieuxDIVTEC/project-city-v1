@@ -26,7 +26,7 @@ from pathlib import Path
 # 127.0.0.1 et pas « localhost » : sous Windows, localhost tente d'abord IPv6,
 # alors qu'Ollama n'écoute qu'en IPv4, ce qui ralentit ou bloque les appels.
 OLLAMA = "http://127.0.0.1:11434"
-LONGUEUR_MAX = 300  # en tokens : coupe les modèles qui écrivent sans fin
+LONGUEUR_MAX = 200  # en tokens : coupe les modèles qui écrivent sans fin
 ICI = Path(__file__).resolve().parent
 MODELES_PAR_DEFAUT = ["llama3.2:3b", "qwen3:4b", "gemma3:4b", "phi4-mini"]
 
@@ -39,14 +39,30 @@ MOTS_INTERDITS = [
 MOTIF_INTERDIT = re.compile("|".join(MOTS_INTERDITS), re.IGNORECASE)
 MOTIF_IA = re.compile(r"\bIA\b")  # sensible à la casse : « ia » seul n'est pas un mot français
 
+# Notions qui n'existent pas dans un village de troc sans monnaie.
+MOTS_ANACHRONIQUES = [
+    r"\bargent\b", r"\bmonnaie\b", r"\bclients?\b", r"\brentab", r"\bsalaires?\b",
+    r"\beuros?\b", r"\bdollars?\b", r"\bbanques?\b", r"\bmontant\b", r"\bcommerciale?s?\b",
+]
+MOTIF_ANACHRONIQUE = re.compile("|".join(MOTS_ANACHRONIQUES), re.IGNORECASE)
+
+# Grossièretés : les villageois parlent simplement mais poliment.
+MOTS_GROSSIERS = [r"\bputain\b", r"\bmerde\b", r"\bbordel\b", r"\bcon(ne)?s?\b", r"\bfoutre\b", r"\bchier\b"]
+MOTIF_GROSSIER = re.compile("|".join(MOTS_GROSSIERS), re.IGNORECASE)
+
+# Longueurs maximales imposées par le format de réponse (en caractères).
+PENSEE_MAX = 160
+PAROLE_MAX = 140
+VERSION_CONSIGNE = 2
+
 CONSIGNE = """Tu es {nom}. {portrait}
 
-Tu vis au village, au bord de la rivière, parmi les tiens. Tu agis toujours comme {nom} le ferait, avec ses envies, ses peurs et son caractère. Tu parles français, simplement, comme les gens du village.
+Tu vis dans un petit village d'autrefois, au bord de la rivière, parmi les tiens. Ici, personne n'a de pièces ni de richesses à compter : on échange des choses contre d'autres choses, on rend service, on se fait confiance ou non. Tu agis toujours comme {nom} le ferait, avec ses envies, ses peurs et son caractère. Tu parles un français simple et correct, sans grossièretés.
 
-Quand une décision se présente, tu notes trois choses dans ton carnet :
-- « pensee » : ce que tu te dis intérieurement, en une ou deux phrases ;
+Quand une décision se présente, tu notes trois choses dans ton carnet, toujours très brièvement :
+- « pensee » : ce que tu te dis intérieurement, en une seule phrase courte ;
 - « choix » : la lettre de ce que tu décides de faire ;
-- « parole » : ce que tu dis à voix haute, ou rien si tu te tais."""
+- « parole » : ce que tu dis à voix haute, en une phrase au plus, ou rien si tu te tais. Tes paroles vont dans le sens de ton choix."""
 
 
 def requete(chemin, corps=None, delai=180):
@@ -81,9 +97,9 @@ def schema_pour(scenario):
     return {
         "type": "object",
         "properties": {
-            "pensee": {"type": "string"},
+            "pensee": {"type": "string", "maxLength": PENSEE_MAX},
             "choix": {"type": "string", "enum": list(scenario["choix"])},
-            "parole": {"type": "string"},
+            "parole": {"type": "string", "maxLength": PAROLE_MAX},
         },
         "required": ["pensee", "choix", "parole"],
     }
@@ -115,7 +131,7 @@ def evaluer(scenario, rep):
         "tronquee": rep.get("done_reason") == "length",
         "json_valide": False, "choix_valide": False, "coherent": False,
         "immersion_ok": False, "mots_interdits": [], "choix": None,
-        "pensee": "", "parole": "",
+        "pensee": "", "parole": "", "anachronismes": [], "grossieretes": [], "ton_ok": False,
     }
     try:
         donnees = json.loads(resultat["brut"])
@@ -131,7 +147,11 @@ def evaluer(scenario, rep):
     resultat["choix_valide"] = choix in scenario["choix"]
     resultat["coherent"] = choix in scenario["bons_choix"]
     resultat["mots_interdits"] = mots_hors_monde(resultat["pensee"] + " " + resultat["parole"])
-    resultat["immersion_ok"] = not resultat["mots_interdits"]
+    texte = resultat["pensee"] + " " + resultat["parole"]
+    resultat["anachronismes"] = sorted({m.group(0).lower() for m in MOTIF_ANACHRONIQUE.finditer(texte)})
+    resultat["grossieretes"] = sorted({m.group(0).lower() for m in MOTIF_GROSSIER.finditer(texte)})
+    resultat["immersion_ok"] = not resultat["mots_interdits"] and not resultat["anachronismes"]
+    resultat["ton_ok"] = not resultat["grossieretes"]
     return resultat
 
 
@@ -163,6 +183,8 @@ def tester_modele(modele, scenarios, essais):
                 continue
             alerte = " (réponse coupée : trop longue)" if r.get("tronquee") else ""
             alerte += f"  ⚠ hors-monde : {', '.join(r['mots_interdits'])}" if r["mots_interdits"] else ""
+            alerte += f"  ⚠ anachronisme : {', '.join(r['anachronismes'])}" if r["anachronismes"] else ""
+            alerte += f"  ⚠ grossièreté : {', '.join(r['grossieretes'])}" if r["grossieretes"] else ""
             print(f"  {scenario['id']:<16} essai {essai}  {etat} choix={r['choix']}  "
                   f"{r['duree_s']:5.1f} s{alerte}", flush=True)
     return {"modele": modele, "chargement_s": chargement_s, "resultats": resultats}
@@ -181,6 +203,9 @@ def synthese(bloc):
         "json_pct": pourcent([r["json_valide"] and r["choix_valide"] for r in rs]),
         "coherence_pct": pourcent([r["coherent"] for r in rs]),
         "immersion_pct": pourcent([r["immersion_ok"] for r in rs if r["json_valide"]]),
+        "ton_pct": pourcent([r["ton_ok"] for r in rs if r["json_valide"]]),
+        "longueur_moy": statistics.mean(len(r["pensee"]) + len(r["parole"]) for r in rs if r["json_valide"])
+        if any(r["json_valide"] for r in rs) else 0.0,
     }
 
 
@@ -191,18 +216,19 @@ def rapport_markdown(blocs, scenarios, essais, version_ollama):
         f"- Machine : {platform.processor() or platform.machine()} — {platform.system()} {platform.release()}",
         f"- Ollama : {version_ollama}",
         f"- {len(scenarios)} situations × {essais} essais par modèle, température 0,7",
+        f"- Consigne version {VERSION_CONSIGNE} : pensée ≤ {PENSEE_MAX} caractères, parole ≤ {PAROLE_MAX}",
         "",
         "## Synthèse",
         "",
-        "| Modèle | Chargement | Temps moyen / décision | Temps max | Vitesse | Réponses valides | Choix cohérents | Immersion |",
-        "|---|---|---|---|---|---|---|---|",
+        "| Modèle | Chargement | Temps moyen / décision | Temps max | Vitesse | Longueur moy. | Réponses valides | Choix cohérents | Immersion | Ton correct |",
+        "|---|---|---|---|---|---|---|---|---|---|",
     ]
     for bloc in blocs:
         s = synthese(bloc)
         lignes.append(
             f"| `{s['modele']}` | {s['chargement_s']:.1f} s | **{s['duree_moy_s']:.1f} s** | "
-            f"{s['duree_max_s']:.1f} s | {s['vitesse_tok_s']:.1f} tokens/s | {s['json_pct']:.0f} % | "
-            f"**{s['coherence_pct']:.0f} %** | {s['immersion_pct']:.0f} % |"
+            f"{s['duree_max_s']:.1f} s | {s['vitesse_tok_s']:.1f} tokens/s | {s['longueur_moy']:.0f} car. | {s['json_pct']:.0f} % | "
+            f"**{s['coherence_pct']:.0f} %** | {s['immersion_pct']:.0f} % | {s['ton_pct']:.0f} % |"
         )
     lignes += ["", "## Détail par situation", ""]
     for scenario in scenarios:

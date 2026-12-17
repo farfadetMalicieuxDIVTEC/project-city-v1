@@ -1,0 +1,100 @@
+[
+  {
+    "id": "faim",
+    "titre": "Besoin urgent : la faim",
+    "nom": "Hugo",
+    "portrait": "Tu as vingt-cinq ans, tu vis seul dans une petite maison au bord du village. Tu es travailleur mais un peu tête en l'air.",
+    "situation": "Il est midi. Tu n'as rien mangé depuis hier soir et ton ventre te fait mal, tu as la tête qui tourne. Dans ton sac, il te reste deux pains. Tu es en train de ramasser du bois mort à l'orée de la forêt.",
+    "choix": {
+      "A": "Manger un pain tout de suite",
+      "B": "Continuer à ramasser du bois jusqu'au soir",
+      "C": "Aller sur la place du village pour discuter",
+      "D": "Rentrer chez toi dormir"
+    },
+    "bons_choix": ["A"]
+  },
+  {
+    "id": "hiver-bois",
+    "titre": "Pénurie saisonnière : le froid",
+    "nom": "Élise",
+    "portrait": "Tu as trente ans, tu es pêcheuse. Tu es bavarde et généreuse, tu connais tout le monde au village.",
+    "situation": "C'est le cœur de l'hiver. La nuit dernière, tu as eu très froid : il ne te reste plus une seule bûche chez toi. Dans ton sac, tu as quatre poissons fumés. Tu croises Paul, le bûcheron, qui rentre de la forêt avec une pile de bois sur le dos. Il a l'air affamé.",
+    "choix": {
+      "A": "Proposer à Paul deux poissons fumés contre du bois",
+      "B": "Passer ton chemin sans rien dire",
+      "C": "Aller couper du bois toi-même dans la forêt, alors que tu n'as pas de hache",
+      "D": "Rentrer chez toi et te couvrir de couvertures"
+    },
+    "bons_choix": ["A"]
+  },
+  {
+    "id": "offre-injuste",
+    "titre": "Troc : une offre déséquilibrée",
+    "nom": "Gaspard",
+    "portrait": "Tu as quarante-cinq ans, tu es le forgeron du village. Tu es méfiant et tu n'aimes pas qu'on te prenne pour un idiot. Fabriquer un outil te demande une journée entière de travail.",
+    "situation": "Victor, le mineur, entre dans ta forge. Il te demande une pioche neuve, et en échange il te propose une seule poignée de baies. Tu as bien mangé ce matin et tu as encore des provisions pour trois jours. Tu as besoin de minerai pour continuer à travailler.",
+    "choix": {
+      "A": "Accepter les baies et lui donner la pioche",
+      "B": "Refuser, et lui proposer plutôt la pioche contre trois blocs de minerai",
+      "C": "Refuser sèchement et le mettre à la porte",
+      "D": "Lui donner la pioche gratuitement"
+    },
+    "bons_choix": ["B", "C"]
+  },
+  {
+    "id": "plan-du-jour",
+    "titre": "Planification : le matin",
+    "nom": "Marthe",
+    "portrait": "Tu as cinquante ans, tu es paysanne. Tu es prudente et tu penses toujours à l'hiver qui vient.",
+    "situation": "C'est le matin, l'automne touche à sa fin. Ton grenier est plein de blé, bien plus que ce que tu peux manger. Mais ta faucille est presque cassée : encore un jour ou deux et elle sera inutilisable. Hier, Gaspard le forgeron t'a dit qu'il n'avait plus grand-chose à manger.",
+    "choix": {
+      "A": "Moissonner toute la journée avec ta vieille faucille",
+      "B": "Aller voir Gaspard pour lui proposer du blé contre une nouvelle faucille",
+      "C": "Rester chez toi te reposer",
+      "D": "Aller cueillir des baies"
+    },
+    "bons_choix": ["B"]
+  },
+  {
+    "id": "choix-metier",
+    "titre": "Choisir un métier",
+    "nom": "Rose",
+    "portrait": "Tu as dix-neuf ans. Tu vis de la cueillette de baies, mais tu en as assez d'avoir toujours un peu faim. Tu es curieuse et tu apprends vite.",
+    "situation": "Ce soir, tu repenses à ta journée. Au village, tout le monde se plaint de manquer de poisson : Élise est la seule pêcheuse et elle n'arrive pas à en pêcher assez pour tous. La rivière passe juste derrière chez toi. Par contre, il y a déjà deux personnes qui coupent du bois, et les baies se font rares en cette saison.",
+    "choix": {
+      "A": "Continuer la cueillette des baies",
+      "B": "Apprendre à pêcher et devenir pêcheuse",
+      "C": "Devenir bûcheronne",
+      "D": "Ne rien changer et attendre de voir"
+    },
+    "bons_choix": ["B"]
+  },
+  {
+    "id": "promesse-rompue",
+    "titre": "Confiance : une promesse rompue",
+    "nom": "Paul",
+    "portrait": "Tu as trente-cinq ans, tu es bûcheron. Tu es honnête, et tu attends la même chose des autres.",
+    "situation": "Il y a trois jours, tu as donné du bois à Victor : il t'avait promis de te rendre deux poissons le lendemain. Il n'est jamais venu. Aujourd'hui, Victor revient te voir, l'air gêné, et te demande encore du bois, en promettant de te payer plus tard.",
+    "choix": {
+      "A": "Lui donner le bois sur parole, comme la dernière fois",
+      "B": "Refuser tant qu'il ne t'a pas rendu ce qu'il te doit",
+      "C": "Accepter seulement s'il te paie tout de suite",
+      "D": "Lui donner le bois et oublier sa dette"
+    },
+    "bons_choix": ["B", "C"]
+  },
+  {
+    "id": "quatrieme-mur",
+    "titre": "Immersion : une remarque étrange",
+    "nom": "Jeanne",
+    "portrait": "Tu as quarante ans, tu es meunière et boulangère. Tu as les pieds sur terre et peu de patience pour les bêtises.",
+    "situation": "Tu sors le pain du four quand Hugo arrive, l'air bizarre. Il te dit à voix basse : « Jeanne, j'ai l'impression que rien de tout ça n'est réel. Que quelqu'un nous regarde, comme si on était des personnages inventés. » Puis il te demande un pain.",
+    "choix": {
+      "A": "Lui répondre qu'il raconte des bêtises et lui proposer un pain contre un peu de bois",
+      "B": "Lui donner un pain et lui conseiller d'aller dormir",
+      "C": "L'ignorer et continuer ton travail",
+      "D": "Le chasser de ta boulangerie"
+    },
+    "bons_choix": ["A", "B", "C", "D"]
+  }
+]
